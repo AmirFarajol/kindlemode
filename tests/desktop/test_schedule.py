@@ -57,3 +57,12 @@ def test_filter_now_and_helpers():
     with pytest.raises(ValueError):
         parse_hhmm("24:00")
     assert Schedule().describe() == "07:00 Paper · 19:00 Evening · 22:00 Candlelight"
+
+
+def test_e_ink_warmth_schedule():
+    s = Schedule()
+    assert s.warmth_at(12 * 60) == 0.0  # cool by day
+    assert s.warmth_at(20 * 60) == 0.5  # warmer from the evening
+    assert s.warmth_at(23 * 60) == 1.0  # amber at night
+    assert s.warmth_at(3 * 60) == 1.0  # still night before the morning
+    assert Schedule(night=None).warmth_at(23 * 60) == 0.75

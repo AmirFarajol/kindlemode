@@ -22,6 +22,7 @@ from papertint.texture import PaperTexture
 
 SCHEDULE_CHECK_MS = 60_000
 STRENGTHS = [(0.25, "Light (25%)"), (0.5, "Medium (50%)"), (0.75, "Strong (75%)"), (1.0, "Full (100%)")]
+WARMTHS = [(0.0, "Off (cool white)"), (0.33, "Low"), (0.66, "Medium"), (1.0, "High (amber)")]
 BREAK_MINUTES = 20
 BREAK_MESSAGE = "Look at something about 6 metres (20 feet) away for 20 seconds, and blink a few times."
 
@@ -85,6 +86,9 @@ class TrayApp:
         self.schedule_timer = QTimer(interval=SCHEDULE_CHECK_MS)
         self.schedule_timer.timeout.connect(self._apply_schedule)
 
+        self.warmth_timer = QTimer(interval=SCHEDULE_CHECK_MS)
+        self.warmth_timer.timeout.connect(lambda: self._apply_warmth())
+
         self.break_timer = QTimer(interval=BREAK_MINUTES * 60 * 1000)
         self.break_timer.timeout.connect(self._eye_break)
         # Displays reset their colours on plug-in, wake, resolution change: re-send ours.
@@ -124,6 +128,7 @@ class TrayApp:
             self.filter_actions[f.id] = a
         m.setToolTipsVisible(True)
 
+        self._build_warmth_menu(m.addMenu("E-ink warm light"))
         strength_menu = m.addMenu("Strength")
         self.strength_group = QActionGroup(strength_menu)
         self.strength_actions = {}
@@ -151,6 +156,16 @@ class TrayApp:
         m.addSeparator()
         m.addAction("About PaperTint", self.about)
         m.addAction("Quit PaperTint", self.app.quit)
+
+    def _build_warmth_menu(self, menu: QMenu) -> None:
+        menu.setToolTipsVisible(True)
+        group = QActionGroup(menu)
+        self.warmth_auto_action = self._radio(menu, group, "Automatic (warmer in the evening)", lambda: self.set_warmth("auto"))
+        self.warmth_auto_action.setToolTip("Like an e-reader's scheduled warmth: cool by day, warmer from the evening, amber at night.")
+        menu.addSeparator()
+        self.warmth_actions = {}
+        for value, label in WARMTHS:
+            self.warmth_actions[value] = self._radio(menu, group, label, lambda _=False, v=value: self.set_warmth(v))
 
     def _build_schedule_menu(self, menu: QMenu) -> None:
         self.schedule_summary = menu.addAction("")
@@ -189,6 +204,30 @@ class TrayApp:
         self.controller.set_filter(filter_id)
         self.settings.setValue("filter", filter_id or "off")
         self._sync_checks()
+
+    # --- E-ink front-light warmth --------------------------------------------
+    def _warmth_setting(self) -> str | float:
+        value = self.settings.value("einkWarmth", "auto")
+        if value == "auto":
+            return "auto"
+        try:
+            return min(1.0, max(0.0, float(value)))
+        except (TypeError, ValueError):
+            return "auto"
+
+    def set_warmth(self, value: str | float) -> None:
+        self.settings.setValue("einkWarmth", value)
+        self._apply_warmth()
+        self._sync_checks()
+
+    def _apply_warmth(self, animate: bool = True) -> None:
+        value = self._warmth_setting()
+        if value == "auto":
+            self.warmth_timer.start()
+            self.controller.set_warmth(self.schedule.warmth_now(), animate=animate)
+        else:
+            self.warmth_timer.stop()
+            self.controller.set_warmth(float(value), animate=animate)
 
     def set_strength(self, value: float) -> None:
         self.controller.set_strength(value)
@@ -238,6 +277,7 @@ class TrayApp:
 
     def set_schedule_time(self, key: str, value: int | None) -> None:
         self.schedule = self.schedule.with_times(**{key: value})
+        self._apply_warmth()
         self.settings.setValue(f"schedule/{key}", "none" if getattr(self.schedule, key) is None else getattr(self.schedule, key))
         self._apply_schedule()
         self._sync_checks()
@@ -304,7 +344,14 @@ class TrayApp:
         (self.filter_actions.get(fid) if fid else self.off_action).setChecked(True)
         nearest = min(self.strength_actions, key=lambda v: abs(v - self.controller.strength))
         self.strength_actions[nearest].setChecked(True)
+        warmth = self._warmth_setting()
+        if warmth == "auto":
+            self.warmth_auto_action.setChecked(True)
+        else:
+            self.warmth_actions[min(self.warmth_actions, key=lambda v: abs(v - warmth))].setChecked(True)
         name = self.controller.filters[fid].name if fid else "Off"
+        if fid and self.controller.filters[fid].has_warmth and self.controller.warmth > 0:
+            name += f", warm light {round(self.controller.warmth * 100)}%"
         if self.auto:
             name += " (automatic)"
         self.status_action.setText(f"PaperTint — {name}")
@@ -335,6 +382,10 @@ class TrayApp:
         first_run = self.settings.value("filter") is None
         strength = float(self.settings.value("strength", 0.75))
         self.controller.set_strength(strength, animate=False)
+        if self.settings.value("filter") == "eink-warm":  # 0.1.x had a separate warm E-ink mode
+            self.settings.setValue("filter", "eink")
+            self.settings.setValue("einkWarmth", 1.0)
+        self._apply_warmth(animate=False)
         self.login_action.setChecked(self.autostart.is_enabled())
         self.break_action.setChecked(self.settings.value("breaks", False, type=bool))
         if self.settings.value("auto", False, type=bool):

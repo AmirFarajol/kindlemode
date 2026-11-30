@@ -30,6 +30,23 @@ class Filter:
     levels: int = 0  # tone levels per channel, like an e-ink panel's 16 greys (0 = smooth)
     texture: float = 0.0  # how visible the paper grain is (0..1)
     weight: float = 1.0  # ink weight: >1 darkens mid-tones so thin screen text looks printed
+    # A front light's warmth, like an e-reader's warmth slider: paper and ink at full warmth.
+    warm_white: tuple[float, float, float] | None = None
+    warm_black: tuple[float, float, float] | None = None
+
+    @property
+    def has_warmth(self) -> bool:
+        return self.warm_white is not None
+
+    def with_warmth(self, warmth: float) -> "Filter":
+        """Blend paper and ink towards the warm light (0 = cool/neutral, 1 = fully warm)."""
+        if self.warm_white is None or warmth <= 0:
+            return self
+        t = min(1.0, warmth)
+        warm_black = self.warm_black or self.black
+        white = tuple(a + (b - a) * t for a, b in zip(self.white, self.warm_white))
+        black = tuple(a + (b - a) * t for a, b in zip(self.black, warm_black))
+        return replace(self, white=white, black=black)
 
     def ramp_point(self, x: float) -> float:
         """Where input level x (0..1) lands between ink (0) and paper (1)."""
@@ -80,6 +97,8 @@ def load_filters(path: Path | None = None) -> tuple[list[Filter], str]:
             int(f.get("levels", 0)),
             float(f.get("texture", 0.0)),
             float(f.get("inkWeight", 1.0)),
+            hex_to_rgb(f["warmLight"]["whitePoint"]) if "warmLight" in f else None,
+            hex_to_rgb(f["warmLight"].get("blackPoint", f.get("blackPoint", "#000000"))) if "warmLight" in f else None,
         )
         for f in data["filters"]
     ]

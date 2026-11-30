@@ -68,8 +68,15 @@ def filtered(src: QImage, f) -> QImage:
 
 def main() -> int:
     QGuiApplication(sys.argv)
-    filters = [NEUTRAL] + load_filters()[0]
-    cols = 3
+    panels = [("Normal", NEUTRAL)]
+    for f in load_filters()[0]:
+        if f.has_warmth:
+            panels += [(f"{f.name}: day", f), (f"{f.name}: evening light", f.with_warmth(0.5)),
+                       (f"{f.name}: night light", f.with_warmth(1.0))]
+        else:
+            panels.append((f.name, f))
+    filters = [f for _, f in panels]
+    cols = 4
     rows = (len(filters) + cols - 1) // cols
     label_h = 30
     sheet = QImage(cols * (W + PAD) + PAD, rows * (H + label_h + PAD) + PAD, QImage.Format.Format_RGB32)
@@ -81,7 +88,7 @@ def main() -> int:
         x = PAD + (i % cols) * (W + PAD)
         y = PAD + (i // cols) * (H + label_h + PAD)
         p.setPen(QColor("#222222"))
-        p.drawText(QRectF(x, y, W, label_h), Qt.AlignmentFlag.AlignVCenter, "Normal" if f is NEUTRAL else f.name)
+        p.drawText(QRectF(x, y, W, label_h), Qt.AlignmentFlag.AlignVCenter, panels[i][0])
         p.drawImage(x, y + label_h, filtered(src, f))
         p.setPen(QColor("#CCCCCC")); p.drawRect(x, y + label_h, W - 1, H - 1)
     p.end()

@@ -32,6 +32,7 @@ class ScreenController(QObject):
         self.filters = {f.id: f for f in filters}
         self.active_id: str | None = None
         self.strength = 0.75
+        self.warmth = 0.0  # front-light warmth, for filters that have one (E-ink)
         self._shown = NEUTRAL
         self._target = NEUTRAL
         self._step = 0
@@ -51,10 +52,18 @@ class ScreenController(QObject):
         if self.active_id is not None:  # while off, just remember it
             self._go(animate)
 
+    def set_warmth(self, warmth: float, animate: bool = True) -> None:
+        warmth = min(1.0, max(0.0, warmth))
+        if abs(warmth - self.warmth) < 1e-3:
+            return
+        self.warmth = warmth
+        if self.active_id is not None and self.filters[self.active_id].has_warmth:
+            self._go(animate)
+
     def target(self) -> Filter:
         if self.active_id is None:
             return NEUTRAL
-        return self.filters[self.active_id].at_strength(self.strength)
+        return self.filters[self.active_id].with_warmth(self.warmth).at_strength(self.strength)
 
     def reapply(self) -> None:
         """Re-send the current filter (after a display is plugged in, wake from sleep, etc.)."""

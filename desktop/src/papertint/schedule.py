@@ -55,6 +55,21 @@ class Schedule:
         now = now or datetime.now()
         return self.filter_at(now.hour * 60 + now.minute)
 
+    def warmth_at(self, minute_of_day: int) -> float:
+        """E-ink front-light warmth, like an e-reader's scheduled warmth: none by day,
+        warmer from the evening, fully warm at night."""
+        if self.morning <= minute_of_day < self.evening:
+            return 0.0
+        if self.night is not None and self.evening <= minute_of_day < self.night:
+            return 0.5
+        if self.night is None and minute_of_day >= self.evening:
+            return 0.75
+        return 1.0
+
+    def warmth_now(self, now: datetime | None = None) -> float:
+        now = now or datetime.now()
+        return self.warmth_at(now.hour * 60 + now.minute)
+
     def with_times(self, **times) -> "Schedule":
         """Change times; if the result would be invalid, return self unchanged."""
         try:

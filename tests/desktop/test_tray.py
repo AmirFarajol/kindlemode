@@ -11,6 +11,7 @@ def tray(qapp, fake_backend, monkeypatch):
     t.break_timer.stop()
     t.keepalive.stop()
     t.schedule_timer.stop()
+    t.warmth_timer.stop()
 
 
 def test_first_run_turns_on_default_gently(tray, fake_backend, qtbot):
@@ -166,3 +167,28 @@ def test_open_at_login_failure_is_reported(tray, monkeypatch):
     monkeypatch.setattr(tray.autostart, "enable", boom)
     tray.set_open_at_login(True)
     assert shown and not tray.login_action.isChecked()
+
+
+def test_eink_warm_light_follows_the_menu(tray, fake_backend, qtbot):
+    tray.start()
+    tray.controller.set_strength(1.0, animate=False)
+    tray.choose("eink")
+    tray.set_warmth(1.0)
+    qtbot.waitUntil(lambda: fake_backend.applied[-1].white[2] < 0.7, timeout=3000)
+    assert tray.warmth_actions[1.0].isChecked() and not tray.warmth_timer.isActive()
+    assert "warm light 100%" in tray.status_action.text()
+    tray.set_warmth(0.0)
+    qtbot.waitUntil(lambda: fake_backend.applied[-1].white[2] > 0.8, timeout=3000)
+
+
+def test_eink_warmth_is_automatic_by_default(tray, monkeypatch):
+    monkeypatch.setattr(type(tray.schedule), "warmth_now", lambda self, now=None: 0.5)
+    tray.start()
+    assert tray.warmth_auto_action.isChecked() and tray.warmth_timer.isActive()
+
+
+def test_old_warm_eink_setting_is_migrated(tray):
+    tray.settings.setValue("filter", "eink-warm")
+    tray.start()
+    assert tray.controller.active_id == "eink"
+    assert tray.controller.warmth == 1.0

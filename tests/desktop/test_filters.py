@@ -129,8 +129,19 @@ def test_ink_weight_darkens_mid_tones_but_keeps_ends():
     assert paper.at_strength(0).weight == pytest.approx(1.0)
 
 
-def test_eink_warm_is_e_ink_with_a_warm_light():
-    by_id = {f.id: f for f in FILTERS}
-    warm, cool = by_id["eink-warm"], by_id["eink"]
-    assert warm.grayscale and warm.levels == cool.levels
-    assert blue_reduction(warm) > blue_reduction(cool)
+def test_one_e_ink_mode_with_a_warm_front_light():
+    ids = [f.id for f in FILTERS]
+    assert ids.count("eink") == 1 and "eink-warm" not in ids
+    eink = next(f for f in FILTERS if f.id == "eink")
+    assert eink.has_warmth
+    cool, half, warm = (eink.with_warmth(w) for w in (0, 0.5, 1))
+    assert cool.white == eink.white
+    assert blue_reduction(cool) < blue_reduction(half) < blue_reduction(warm)
+    for f in (cool, half, warm):
+        r, g, b = f.white
+        assert r >= g >= b and contrast_on_black(f) >= 7 and f.grayscale and f.levels == 16
+
+
+def test_warmth_does_nothing_to_modes_without_a_front_light():
+    paper = next(f for f in FILTERS if f.id == "paper")
+    assert not paper.has_warmth and paper.with_warmth(1) == paper
