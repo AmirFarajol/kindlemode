@@ -41,11 +41,11 @@ def test_strength_blends_between_off_and_full():
     assert f.at_strength(5).white == pytest.approx(f.white)  # clamped
 
 
-def test_gamma_ramps_keep_black_black_and_map_white():
+def test_gamma_ramps_map_black_to_ink_and_white_to_paper():
     f = FILTERS[0]
     r, g, b = gamma_ramps(f, 256)
     assert len(r) == 256
-    assert (r[0], g[0], b[0]) == (0, 0, 0)
+    assert (r[0], g[0], b[0]) == pytest.approx(f.black)
     assert (r[-1], g[-1], b[-1]) == pytest.approx(f.white)
     assert all(x <= y for x, y in zip(b, b[1:])), "ramps must be monotonic (no banding inversions)"
 
@@ -58,7 +58,8 @@ def test_neutral_ramps_are_identity():
 def test_color_matrix_tint_and_grayscale():
     tint = next(f for f in FILTERS if not f.grayscale)
     m = color_matrix(tint)
-    assert [m[i][i] for i in range(3)] == pytest.approx(list(tint.white))
+    assert [m[i][i] for i in range(3)] == pytest.approx([w - k for w, k in zip(tint.white, tint.black)])
+    assert m[4][:3] == pytest.approx(list(tint.black))
     assert m[0][1] == 0 and m[3][3] == 1 and m[4][4] == 1
 
     gray = next(f for f in FILTERS if f.grayscale)
@@ -94,3 +95,23 @@ def test_black_point_lifts_the_bottom_of_the_ramp_and_fades_with_strength():
     assert (r[-1], g[-1], b[-1]) == pytest.approx(eink.white)
     assert eink.at_strength(0).black == pytest.approx((0, 0, 0))
     assert eink.at_strength(0.5).black == pytest.approx(tuple(k / 2 for k in eink.black))
+
+
+def test_eink_has_sixteen_grey_tones_and_others_stay_smooth():
+    by_id = {f.id: f for f in FILTERS}
+    r, _, _ = gamma_ramps(by_id["eink"], 256)
+    assert len(set(r)) == 16
+    assert all(x <= y for x, y in zip(r, r[1:]))
+    assert len(set(gamma_ramps(by_id["paper"], 256)[0])) == 256
+
+
+def test_sepia_ink_is_brown_like_a_kindle_page():
+    sepia = next(f for f in FILTERS if f.id == "sepia")
+    r, g, b = sepia.black
+    assert r - b > 0.08, "sepia text is brown, not black"
+
+
+def test_texture_fades_with_strength():
+    eink = next(f for f in FILTERS if f.id == "eink")
+    assert eink.at_strength(0).texture == 0
+    assert eink.at_strength(0.5).texture == pytest.approx(eink.texture / 2)

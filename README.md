@@ -15,7 +15,7 @@
 
 ## Introduction
 
-PaperTint sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a gentle filter over **everything** on screen: every app, web page and document. White becomes warm paper and blue light drops, especially in the evening. Turn on **E-ink** for a page that looks like an e-reader: no colour, matte grey paper and soft charcoal ink.
+PaperTint sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a gentle filter over **everything** on screen: every app, web page and document. White becomes warm paper, black becomes soft ink, and blue light drops, especially in the evening. Turn on **E-ink** for a page modelled on a real e-reader panel: no colour, matte grey paper with a fine grain, and 16 grey tones.
 
 It needs no permissions, never reads your screen, has no network access, and collects nothing.
 
@@ -33,11 +33,13 @@ It needs no permissions, never reads your screen, has no network access, and col
 
   | Filter | Use it for | Blue light removed |
   |---|---|---|
-  | Paper | Daytime reading | 13% |
-  | Sepia | Long sessions | 29% |
-  | E-ink | Reading like on an e-reader: matte grey paper, soft ink, no colour | 18% + no colour |
-  | Evening | After sunset | 47% |
-  | Candlelight | A dark room before sleep | 73% |
+  | Paper | Daytime reading: warm book paper, soft black ink | 11% |
+  | Sepia | Long sessions: cream pages, brown ink, like a Kindle sepia page | 20% |
+  | E-ink | Like an e-reader: matte grey paper, 16 grey tones, paper grain | 15% + no colour |
+  | Evening | After sunset: amber pages, dark-brown ink | 44% |
+  | Candlelight | A dark room before sleep | 69% |
+
+- **Paper texture (Mac):** a very faint, matte paper grain over the whole screen, strongest in E-ink. It ignores clicks and is hidden from screenshots.
 
 - **Strength control** from 25% to 100%.
 - **Smooth fades** between filters, with no sudden flashes.
@@ -72,6 +74,7 @@ Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linu
 | **Off** | Normal screen colours. |
 | **Paper / Sepia / E-ink / Evening / Candlelight** | Turns that filter on across the whole screen. Hover over one to see what it's for. |
 | **Strength** | Light (25%), Medium (50%), Strong (75%) or Full (100%). |
+| **Paper texture** | Mac only. Turns the paper grain on or off. |
 | **20-20-20 eye-break reminders** | Every 20 minutes, a notification reminds you to look about 6 m (20 ft) away for 20 seconds. |
 | **Open at login** | Starts PaperTint every time you log in. Untick to stop. |
 | **About PaperTint** | Version and which screen system is in use. |

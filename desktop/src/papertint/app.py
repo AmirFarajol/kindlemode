@@ -18,6 +18,7 @@ from papertint.controller import ScreenController
 from papertint.filters import blue_reduction, load_filters
 from papertint.schedule import EVENING_CHOICES, MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm
 from papertint.state import state_dir
+from papertint.texture import PaperTexture
 
 SCHEDULE_CHECK_MS = 60_000
 STRENGTHS = [(0.25, "Light (25%)"), (0.5, "Medium (50%)"), (0.75, "Strong (75%)"), (1.0, "Full (100%)")]
@@ -63,6 +64,9 @@ class TrayApp:
         self.default_id = default_id
         self.controller = ScreenController(backend, filters)
         self.controller.failed.connect(self._on_failed)
+        self.texture = PaperTexture()
+        self.texture.set_enabled(self.settings.value("texture", True, type=bool))
+        self.controller.shown.connect(lambda f: self.texture.set_amount(f.texture))
         self.schedule = self._load_schedule()
         self.auto = False
         self._last_filter: str | None = None  # remembered by the tray-click toggle
@@ -127,6 +131,13 @@ class TrayApp:
             self.strength_actions[value] = self._radio(
                 strength_menu, self.strength_group, label, lambda _=False, v=value: self.set_strength(v)
             )
+
+        self.texture_action = QAction("Paper texture", m, checkable=True)
+        self.texture_action.setToolTip("A fine, matte paper grain over the screen. Hidden from screenshots.")
+        self.texture_action.setChecked(self.texture.enabled)
+        self.texture_action.setVisible(self.texture.supported)
+        self.texture_action.toggled.connect(self.set_texture)
+        m.addAction(self.texture_action)
 
         m.addSeparator()
         self.break_action = QAction("20-20-20 eye-break reminders", m, checkable=True)
@@ -349,8 +360,13 @@ class TrayApp:
                 10_000,
             )
 
+    def set_texture(self, on: bool) -> None:
+        self.texture.set_enabled(on)
+        self.settings.setValue("texture", on)
+
     def shutdown(self) -> None:
         self.controller.turn_off_now()
+        self.texture.clear()
 
 
 def run_cli(args: argparse.Namespace) -> int | None:

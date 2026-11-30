@@ -6,9 +6,10 @@ PaperTint aims to make long screen sessions more comfortable. It's not a medical
 
 | Feature | What it changes | Why it helps |
 |---|---|---|
-| **Warm white point** (all filters) | Pure white becomes a soft paper colour; black stays black | Bright, bluish white on a large screen is the main source of glare. Keeping black black keeps text sharp. |
-| **Less blue light** (Evening, Candlelight) | Cuts 47–73% of blue from white | Bright blue-rich light in the evening can delay sleepiness. Warmer, dimmer light before bed is gentler. |
-| **E-ink** | Removes colour and lowers contrast to e-reader levels: matte grey paper (#E4DFD2) and soft charcoal ink (#2E2C29), about 10:1 instead of 21:1 | Fewer bright, saturated colours competing for attention: calmer for reading. |
+| **Warm paper and soft ink** (all filters) | White becomes a paper colour and black becomes an ink colour (near-black, or brown for Sepia) | Bright, bluish white on a large screen is the main source of glare. Printed ink is never pure black, and slightly softer contrast is calmer for long reading while staying well above readability minimums. |
+| **Paper texture** (Mac) | A very faint, fine grain and soft cloudiness over the whole screen, strongest in E-ink | Real paper and e-ink panels are matte, not glassy. The grain is about 1–8% opaque, ignores clicks and is left out of screenshots. Switch it off in the menu. |
+| **Less blue light** (Evening, Candlelight) | Cuts 44–69% of blue from white | Bright blue-rich light in the evening can delay sleepiness. Warmer, dimmer light before bed is gentler. |
+| **E-ink** | Removes colour and matches an E Ink Carta panel: matte light-grey paper (#E6E3DA), near-black ink (#191817), about 14:1 contrast (Carta panels measure about 15–20:1), only **16 grey tones** like the real panel, and the strongest paper grain | Fewer bright, saturated colours competing for attention: calmer for reading. |
 | **Automatic schedule** | Paper by day, Evening from 19:00, Candlelight from 22:00 (times adjustable) | Less blue light as the evening goes on, without having to remember to switch. |
 | **Strength** (25–100%) | Blends between normal colours and the full filter | Start light and increase. Colour accuracy matters for photo or design work, so turn PaperTint off then. |
 | **Smooth fades** | Changes happen over about a third of a second | No sudden flashes when switching modes. |
@@ -18,9 +19,9 @@ PaperTint aims to make long screen sessions more comfortable. It's not a medical
 
 The automated tests check every filter, on every change, for these:
 
-- Red ≥ green ≥ blue at white. Every filter is warm, never cold.
-- Text contrast (filtered white on black) is at least **4.5:1**, the WCAG AA level for body text. The dimmest filter, Candlelight, is about 5.9:1; Paper is about 19:1.
-- Gamma ramps rise smoothly, with no colour banding or inversions.
+- Red ≥ green ≥ blue for both paper and ink. Every filter is warm, never cold.
+- Text contrast (paper against ink) is at least **4.5:1**, the WCAG AA level for body text. Candlelight is about 6:1, Sepia about 9:1, E-ink about 14:1 and Paper about 16:1.
+- Gamma ramps never go backwards. Only E-ink uses steps (16 tones, on purpose).
 - Evening and Candlelight remove progressively more blue than Paper.
 
 ## Tips
@@ -33,3 +34,9 @@ The automated tests check every filter, on every change, for these:
 
 - The evidence that blue light *damages* eyes is weak. The better-supported benefits are less glare, more comfort, and gentler evening light for sleep timing.
 - PaperTint doesn't reduce screen flicker (PWM). That's set by the display's hardware.
+
+## Where the colours come from
+
+- **E-ink:** E Ink Carta panels (Kindle Paperwhite, Kobo) have a light-grey, not white, background, a contrast of roughly 15–20:1 and 16 grey levels ([MobileRead wiki](https://wiki.mobileread.com/wiki/E_Ink_Carta), [E Ink](https://www.eink.com/brand/detail/Carta1000)).
+- **Sepia:** the Kindle reading app's sepia theme uses cream paper (about #FBF0D9) and brown text (about #5F4B32) ([MobileRead forum](https://www.mobileread.com/forums/showthread.php?p=1418656)). PaperTint's Sepia ink is a little darker, for screens in daylight.
+- **Evening and Candlelight:** modelled on an e-reader's warm front light turned towards amber.

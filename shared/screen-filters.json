@@ -6,38 +6,48 @@
     {
       "id": "paper",
       "name": "Paper",
-      "description": "Soft, warm white for daytime. Takes the glare off bright pages.",
-      "whitePoint": "#FFF3DE",
-      "grayscale": false
+      "description": "Bright, warm book paper with soft black ink and a light grain. For daytime reading.",
+      "whitePoint": "#FFF4E2",
+      "blackPoint": "#1C1A17",
+      "grayscale": false,
+      "texture": 0.35
     },
     {
       "id": "sepia",
       "name": "Sepia",
-      "description": "Warmer, like an old book. Good for long reading sessions.",
-      "whitePoint": "#F6DDB4",
-      "grayscale": false
+      "description": "Cream pages and brown ink, like a Kindle sepia page or an old paperback.",
+      "whitePoint": "#F7E8CC",
+      "blackPoint": "#4A3826",
+      "grayscale": false,
+      "texture": 0.6
     },
     {
       "id": "eink",
       "name": "E-ink",
-      "description": "Like an e-reader: matte grey paper and soft charcoal ink, no colour, no glare.",
-      "whitePoint": "#E4DFD2",
-      "blackPoint": "#2E2C29",
-      "grayscale": true
+      "description": "Like an e-reader: matte light-grey paper, near-black ink, 16 grey tones, visible paper grain.",
+      "whitePoint": "#E6E3DA",
+      "blackPoint": "#191817",
+      "grayscale": true,
+      "levels": 16,
+      "texture": 1.0
     },
     {
       "id": "evening",
       "name": "Evening",
-      "description": "Much less blue light and a little dimmer, for after sunset.",
-      "whitePoint": "#E8B886",
-      "grayscale": false
+      "description": "Amber pages and dark-brown ink, like an e-reader's warm light after sunset.",
+      "whitePoint": "#EDC08F",
+      "blackPoint": "#1E140C",
+      "grayscale": false,
+      "texture": 0.35
     },
     {
       "id": "candle",
       "name": "Candlelight",
-      "description": "Very warm and dim, for reading in a dark room before sleep.",
-      "whitePoint": "#B97A45",
-      "grayscale": false
+      "description": "Very warm and dim, like reading by candlelight in a dark room before sleep.",
+      "whitePoint": "#BF8350",
+      "blackPoint": "#170E07",
+      "grayscale": false,
+      "texture": 0.35
     }
   ]
 }

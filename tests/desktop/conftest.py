@@ -53,3 +53,39 @@ def no_real_autostart(tmp_path, monkeypatch):
 
     platform = "darwin" if sys.platform == "win32" else sys.platform  # file-based on every test OS
     monkeypatch.setattr(app_mod, "Autostart", lambda: Autostart(platform, tmp_path / "home", ["/x/PaperTint"]))
+
+
+class FakeGrainWindow:
+    """Stands in for the real full-screen grain layer, so tests never draw over the desktop."""
+
+    def __init__(self, screen, tile):
+        self.screen, self.opacity, self.shown, self.closed = screen, 0.0, False, False
+
+    def place(self, screen):
+        self.screen = screen
+
+    def set_opacity(self, opacity):
+        self.opacity = opacity
+
+    def isVisible(self):  # noqa: N802 (Qt name)
+        return self.shown
+
+    def show(self):
+        self.shown = True
+
+    def hide(self):
+        self.shown = False
+
+    def close(self):
+        self.shown, self.closed = False, True
+
+    def deleteLater(self):  # noqa: N802 (Qt name)
+        pass
+
+
+@pytest.fixture(autouse=True)
+def no_real_grain(monkeypatch):
+    from papertint import texture
+
+    monkeypatch.setattr(texture, "GrainWindow", FakeGrainWindow)
+    monkeypatch.setattr(texture.PaperTexture, "_float", lambda self, w: None)

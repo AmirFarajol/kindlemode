@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from papertint.backends.base import ScreenBackend
@@ -14,12 +16,14 @@ FADE_INTERVAL_MS = 30  # ~0.36 s: gentle, never a sudden flash
 def _blend(a: Filter, b: Filter, t: float) -> Filter:
     white = tuple(x + (y - x) * t for x, y in zip(a.white, b.white))
     black = tuple(x + (y - x) * t for x, y in zip(a.black, b.black))
-    return Filter(b.id, b.name, b.description, white, b.grayscale, black)  # type: ignore[arg-type]
+    texture = a.texture + (b.texture - a.texture) * t
+    return replace(b, white=white, black=black, texture=texture)
 
 
 class ScreenController(QObject):
     changed = Signal()
     failed = Signal(str)
+    shown = Signal(object)  # the Filter now on screen, every fade step included
 
     def __init__(self, backend: ScreenBackend, filters: list[Filter], parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -61,6 +65,7 @@ class ScreenController(QObject):
         self.active_id = None
         self._shown = NEUTRAL
         self.backend.reset()
+        self.shown.emit(NEUTRAL)
         self.changed.emit()
 
     # --- internals --------------------------------------------------------
@@ -84,13 +89,14 @@ class ScreenController(QObject):
             return
         # Grayscale switches once, at the end, rather than flickering mid-fade.
         mid = _blend(self._start, self._target, self._step / FADE_STEPS)
-        mid = Filter(mid.id, mid.name, mid.description, mid.white, self._start.grayscale, mid.black)
+        mid = replace(mid, grayscale=self._start.grayscale, levels=self._start.levels)
         self._send(mid)
 
     def _finish(self) -> None:
         if self.active_id is None:
             self._shown = NEUTRAL
             self.backend.reset()
+            self.shown.emit(NEUTRAL)
         else:
             self._send(self._target)
         self.changed.emit()
@@ -99,6 +105,7 @@ class ScreenController(QObject):
         try:
             self.backend.apply(f)
             self._shown = f
+            self.shown.emit(f)
         except (OSError, RuntimeError) as exc:
             self._timer.stop()
             self.failed.emit(str(exc))
