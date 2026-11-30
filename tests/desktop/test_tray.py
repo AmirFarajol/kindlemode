@@ -10,6 +10,7 @@ def tray(qapp, fake_backend, monkeypatch):
     yield t
     t.break_timer.stop()
     t.keepalive.stop()
+    t.schedule_timer.stop()
 
 
 def test_first_run_turns_on_default_gently(tray, fake_backend, qtbot):
@@ -57,3 +58,111 @@ def test_cli_list(capsys):
     assert main(["kindlemode", "--list"]) == 0
     out = capsys.readouterr().out
     assert "paper" in out and "blue" in out
+
+
+# --- automatic schedule -------------------------------------------------------
+from datetime import datetime  # noqa: E402
+
+import kindlemode.schedule as schedule_mod  # noqa: E402
+
+
+def freeze_time(monkeypatch, hour, minute=0):
+    class Fixed(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 11, 30, hour, minute)
+
+    monkeypatch.setattr(schedule_mod, "datetime", Fixed)
+
+
+def test_automatic_picks_filter_for_time_of_day(tray, monkeypatch):
+    freeze_time(monkeypatch, 20)
+    tray.set_auto(True)
+    assert tray.controller.active_id == "evening"
+    assert tray.schedule_timer.isActive()
+    assert "(automatic)" in tray.status_action.text()
+    freeze_time(monkeypatch, 23)
+    tray._apply_schedule()
+    assert tray.controller.active_id == "candle"
+
+
+def test_choosing_by_hand_turns_automatic_off(tray, monkeypatch):
+    freeze_time(monkeypatch, 12)
+    tray.set_auto(True)
+    tray.choose("sepia")
+    assert not tray.auto and not tray.schedule_timer.isActive()
+    assert tray.controller.active_id == "sepia"
+    assert not tray.auto_action.isChecked()
+
+
+def test_schedule_time_changes_apply_and_persist(tray, monkeypatch):
+    freeze_time(monkeypatch, 18, 30)
+    tray.set_auto(True)
+    assert tray.controller.active_id == "paper"
+    tray.set_schedule_time("evening", 18 * 60)
+    assert tray.controller.active_id == "evening"
+    assert int(tray.settings.value("schedule/evening")) == 18 * 60
+    tray.set_schedule_time("night", None)
+    assert tray.settings.value("schedule/night") == "none"
+    assert tray.time_actions["night"][None].isChecked()
+
+
+def test_schedule_survives_restart(qapp, fake_backend, monkeypatch, tray):
+    freeze_time(monkeypatch, 22, 30)
+    tray.set_schedule_time("night", 23 * 60)
+    tray.set_auto(True)
+    again = TrayApp(qapp, fake_backend, settings=tray.settings)
+    again.start()
+    assert again.auto and again.schedule.night == 23 * 60
+    assert again.controller.active_id == "evening"
+    again.schedule_timer.stop()
+    again.keepalive.stop()
+
+
+def test_corrupt_schedule_settings_fall_back_to_defaults(qapp, fake_backend, tray):
+    tray.settings.setValue("schedule/evening", "banana")
+    tray.settings.setValue("schedule/night", "60")  # earlier than evening: invalid
+    again = TrayApp(qapp, fake_backend, settings=tray.settings)
+    assert again.schedule == schedule_mod.Schedule()
+    again.keepalive.stop()
+
+
+# --- tray click toggle ----------------------------------------------------------
+def test_toggle_off_and_back_on(tray):
+    tray.choose("sepia")
+    tray.toggle()
+    assert tray.controller.active_id is None
+    tray.toggle()
+    assert tray.controller.active_id == "sepia"
+
+
+def test_toggle_resumes_automatic(tray, monkeypatch):
+    freeze_time(monkeypatch, 20)
+    tray.set_auto(True)
+    tray.toggle()
+    assert tray.controller.active_id is None and not tray.auto
+    tray.toggle()
+    assert tray.auto and tray.controller.active_id == "evening"
+
+
+# --- open at login --------------------------------------------------------------
+def test_open_at_login_menu(tray):
+    tray.start()
+    assert not tray.login_action.isChecked()
+    tray.set_open_at_login(True)
+    assert tray.login_action.isChecked() and tray.autostart.is_enabled()
+    assert tray.autostart.path.is_file()
+    tray.set_open_at_login(False)
+    assert not tray.login_action.isChecked() and not tray.autostart.is_enabled()
+
+
+def test_open_at_login_failure_is_reported(tray, monkeypatch):
+    shown = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a: shown.append(a))
+
+    def boom():
+        raise OSError("read-only")
+
+    monkeypatch.setattr(tray.autostart, "enable", boom)
+    tray.set_open_at_login(True)
+    assert shown and not tray.login_action.isChecked()
