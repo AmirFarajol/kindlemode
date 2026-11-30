@@ -21,7 +21,9 @@ class FakeFn:
 
 
 class FakeCG:
-    def __init__(self, effects_path):
+    """CoreGraphics and (when with_ua) UniversalAccess, which the backend loads with CDLL."""
+
+    def __init__(self, effects_path, with_ua=True):
         self.gray = False
         self.calls = []
         self.effects_path = effects_path
@@ -44,14 +46,17 @@ class FakeCG:
         self.CGDisplayRestoreColorSyncSettings = FakeFn(lambda: self.calls.append(("restore",)))
         self.CGDisplayForceToGray = FakeFn(force)
         self.CGDisplayUsesForceToGray = FakeFn(lambda: self.gray)
+        if with_ua:
+            self.UAGrayscaleSetEnabled = FakeFn(lambda on: force(on) or self.calls.append(("ua", on)))
+            self.UAGrayscaleIsEnabled = FakeFn(lambda: self.gray)
 
 
-@pytest.fixture
-def mac(tmp_path, monkeypatch):
+@pytest.fixture(params=["accessibility", "coregraphics"])
+def mac(request, tmp_path, monkeypatch):
     from papertint.backends import macos
 
     path = tmp_path / "effects.json"
-    fake = FakeCG(path)
+    fake = FakeCG(path, with_ua=request.param == "accessibility")
     monkeypatch.setattr(macos.ctypes, "CDLL", lambda p: fake)
     backend = macos.MacBackend(PersistentEffects(path))
     return backend, fake, path
@@ -102,3 +107,24 @@ def test_switching_from_eink_to_tint_turns_grayscale_off(mac):
     backend.apply(FILTERS["eink"])
     backend.apply(FILTERS["sepia"])
     assert fake.gray is False and not path.exists()
+
+
+def test_uses_accessibility_grayscale_when_available(tmp_path, monkeypatch):
+    from papertint.backends import macos
+
+    fake = FakeCG(tmp_path / "fx.json")
+    monkeypatch.setattr(macos.ctypes, "CDLL", lambda p: fake)
+    backend = macos.MacBackend(PersistentEffects(tmp_path / "fx.json"))
+    assert backend.grayscale_experimental is False
+    backend.apply(FILTERS["eink"])
+    assert ("ua", True) in fake.calls
+
+
+def test_leaves_users_own_grayscale_alone(mac):
+    backend, fake, path = mac
+    fake.gray = True  # the user had grayscale on before PaperTint
+    backend.apply(FILTERS["eink"])
+    backend.apply(FILTERS["paper"])
+    backend.reset()
+    assert fake.gray is True and not path.exists()
+    assert not [c for c in fake.calls if c[0] in ("gray", "ua")]

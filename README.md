@@ -15,7 +15,7 @@
 
 ## Introduction
 
-PaperTint sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a gentle filter over **everything** on screen: every app, web page and document. White becomes warm paper, black stays black, and blue light drops, especially in the evening. Turn on **E-ink** to remove colour altogether.
+PaperTint sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a gentle filter over **everything** on screen: every app, web page and document. White becomes warm paper and blue light drops, especially in the evening. Turn on **E-ink** for a page that looks like an e-reader: no colour, matte grey paper and soft charcoal ink.
 
 It needs no permissions, never reads your screen, has no network access, and collects nothing.
 
@@ -35,7 +35,7 @@ It needs no permissions, never reads your screen, has no network access, and col
   |---|---|---|
   | Paper | Daytime reading | 13% |
   | Sepia | Long sessions | 29% |
-  | E-ink | Grey tones, no distracting colour | 11% + no colour |
+  | E-ink | Reading like on an e-reader: matte grey paper, soft ink, no colour | 18% + no colour |
   | Evening | After sunset | 47% |
   | Candlelight | A dark room before sleep | 73% |
 
@@ -79,7 +79,7 @@ Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linu
 
 **Windows and Linux:** left-click the tray icon to switch the filter off, and click again to bring it back. Right-click opens the menu.
 
-The first time it opens, PaperTint turns on **Paper at 50%** so you can see the difference. After that it remembers your filter, strength, schedule and reminder setting. On a Mac, the first time you choose **E-ink** it asks for confirmation, because grayscale uses an undocumented macOS feature.
+The first time it opens, PaperTint turns on **Paper at 75%** so you can see the difference. After that it remembers your filter, strength, schedule and reminder setting. On a Mac, **E-ink** uses the system's own grayscale colour filter (the one in System Settings → Accessibility → Display → Color Filters) and turns it off again when you pick another mode or quit. For the most e-reader-like page, use E-ink at **Full (100%)**.
 
 **Suggested routine:** Paper or Sepia during the day, Evening after sunset, Candlelight in a dark room before sleep. Also lower your screen brightness at night; PaperTint works on top of it. Turn PaperTint off for photo, video or design work where colours must be accurate.
 
@@ -221,7 +221,7 @@ Full details are in [docs/security-model.md](docs/security-model.md). To report 
 ## Known limitations
 
 - **Wayland** isn't supported on Linux yet. On X11, E-ink gives the warm tint but can't remove colour.
-- **Mac E-ink** uses an undocumented macOS function. If PaperTint is force-quit, grayscale stays on until you open PaperTint again or run `PaperTint --reset`.
+- **Mac E-ink** switches on macOS's own grayscale colour filter. If PaperTint is force-quit, grayscale stays on until you open PaperTint again, run `PaperTint --reset`, or turn off *System Settings → Accessibility → Display → Color Filters*.
 - Mac, Windows and Linux builds aren't signed yet, so macOS Gatekeeper and Windows SmartScreen will warn.
 - The Windows and Linux builds, and the Intel half of the Mac build, haven't been tested on real hardware yet.
 - The schedule uses fixed clock times, not your local sunset.

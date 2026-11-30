@@ -42,7 +42,7 @@ Linux needs `libX11` and `libXrandr` and an X11 session.
 
 | OS | API | Grayscale | If the app crashes |
 |---|---|---|---|
-| macOS | `CGSetDisplayTransferByTable` (public) | `CGDisplayForceToGray` (private, opt-in) | Tint: macOS restores it. Grayscale: stays on until the next launch or `--reset`. |
+| macOS | `CGSetDisplayTransferByTable` (public) | Accessibility colour filter via `UAGrayscaleSetEnabled` (private framework); `CGDisplayForceToGray` as a fallback | Tint: macOS restores it. Grayscale: stays on until the next launch or `--reset`. |
 | Windows | `MagSetFullscreenColorEffect` | Yes, via colour matrix | Windows removes it. |
 | Linux X11 | `XRRSetCrtcGamma` | No | Gamma stays until the next launch or `--reset`. |
 

@@ -5,6 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- **E-ink on Apple Silicon Macs:** the screen now actually turns grey. PaperTint uses macOS's own Accessibility grayscale filter; the old method reported success but left colours on. It no longer needs a consent prompt, and it never turns off grayscale you enabled yourself.
+
+### Changed
+- **E-ink looks like a real e-reader page:** matte grey paper and soft charcoal ink instead of bright white and pure black (contrast about 10:1, well above the 4.5:1 reading minimum). Filters can now set a black point (`blackPoint` in `shared/screen-filters.json`).
+- First launch starts at 75% strength instead of 50%, so the filters are clearly visible.
+
 ## [0.1.0] - 2026-11-30
 
 First prototype.

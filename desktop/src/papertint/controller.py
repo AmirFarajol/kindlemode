@@ -13,7 +13,8 @@ FADE_INTERVAL_MS = 30  # ~0.36 s: gentle, never a sudden flash
 
 def _blend(a: Filter, b: Filter, t: float) -> Filter:
     white = tuple(x + (y - x) * t for x, y in zip(a.white, b.white))
-    return Filter(b.id, b.name, b.description, white, b.grayscale)  # type: ignore[arg-type]
+    black = tuple(x + (y - x) * t for x, y in zip(a.black, b.black))
+    return Filter(b.id, b.name, b.description, white, b.grayscale, black)  # type: ignore[arg-type]
 
 
 class ScreenController(QObject):
@@ -83,7 +84,7 @@ class ScreenController(QObject):
             return
         # Grayscale switches once, at the end, rather than flickering mid-fade.
         mid = _blend(self._start, self._target, self._step / FADE_STEPS)
-        mid = Filter(mid.id, mid.name, mid.description, mid.white, self._start.grayscale)
+        mid = Filter(mid.id, mid.name, mid.description, mid.white, self._start.grayscale, mid.black)
         self._send(mid)
 
     def _finish(self) -> None:

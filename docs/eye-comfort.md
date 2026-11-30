@@ -8,7 +8,7 @@ PaperTint aims to make long screen sessions more comfortable. It's not a medical
 |---|---|---|
 | **Warm white point** (all filters) | Pure white becomes a soft paper colour; black stays black | Bright, bluish white on a large screen is the main source of glare. Keeping black black keeps text sharp. |
 | **Less blue light** (Evening, Candlelight) | Cuts 47–73% of blue from white | Bright blue-rich light in the evening can delay sleepiness. Warmer, dimmer light before bed is gentler. |
-| **E-ink** | Removes colour, leaving grey tones on warm paper | Fewer bright, saturated colours competing for attention: calmer for reading. |
+| **E-ink** | Removes colour and lowers contrast to e-reader levels: matte grey paper (#E4DFD2) and soft charcoal ink (#2E2C29), about 10:1 instead of 21:1 | Fewer bright, saturated colours competing for attention: calmer for reading. |
 | **Automatic schedule** | Paper by day, Evening from 19:00, Candlelight from 22:00 (times adjustable) | Less blue light as the evening goes on, without having to remember to switch. |
 | **Strength** (25–100%) | Blends between normal colours and the full filter | Start light and increase. Colour accuracy matters for photo or design work, so turn PaperTint off then. |
 | **Smooth fades** | Changes happen over about a third of a second | No sudden flashes when switching modes. |

@@ -322,7 +322,7 @@ class TrayApp:
     # --- lifecycle --------------------------------------------------------
     def start(self) -> None:
         first_run = self.settings.value("filter") is None
-        strength = float(self.settings.value("strength", 0.5 if first_run else 0.75))
+        strength = float(self.settings.value("strength", 0.75))
         self.controller.set_strength(strength, animate=False)
         self.login_action.setChecked(self.autostart.is_enabled())
         self.break_action.setChecked(self.settings.value("breaks", False, type=bool))

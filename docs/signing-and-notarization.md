@@ -58,7 +58,7 @@ Unsigned builds from CI are labelled `PaperTint-macOS-unsigned` and kept for 7 d
 
 ## Private API and notarisation
 
-E-ink mode on macOS calls `CGDisplayForceToGray`, which Apple doesn't document. Notarisation scans for malware and code-signing problems. It doesn't review API use, so this doesn't block a Developer ID release. It **would** block the Mac App Store, which is why the Mac app is distributed as a DMG and through Homebrew. Apple could change or remove the function in any macOS update. PaperTint checks it exists before offering E-ink, and the colour tints don't depend on it.
+E-ink mode on macOS switches grayscale with `UAGrayscaleSetEnabled` from the private UniversalAccess framework (the same setting as Accessibility → Color Filters), falling back to the undocumented `CGDisplayForceToGray`. Notarisation scans for malware and code-signing problems. It doesn't review API use, so this doesn't block a Developer ID release. It **would** block the Mac App Store, which is why the Mac app is distributed as a DMG and through Homebrew. Apple could change or remove the function in any macOS update. PaperTint checks it exists before offering E-ink, and the colour tints don't depend on it.
 
 ## Windows and Linux
 

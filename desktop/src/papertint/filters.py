@@ -1,7 +1,9 @@
 """Whole-screen colour filters: presets and the colour maths shared by every backend.
 
-A filter maps pure white to a warmer, softer "white point" and keeps black black, so text
-contrast stays high while blue light and glare drop. Optionally the screen is made grey first.
+A filter maps pure white to a warmer, softer "white point" (the paper) and black to a
+"black point" (the ink; black by default), so text contrast stays high while blue light and
+glare drop. Optionally the screen is made grey first. E-ink lifts the black point to a soft
+charcoal and dims the paper, which is what makes a real e-reader page calm to look at.
 Everything here is pure Python so it can be tested on any OS.
 """
 
@@ -24,12 +26,14 @@ class Filter:
     description: str
     white: tuple[float, float, float]  # 0..1 per channel
     grayscale: bool
+    black: tuple[float, float, float] = (0.0, 0.0, 0.0)  # what pure black becomes (the ink)
 
     def at_strength(self, strength: float) -> "Filter":
         """Blend from no effect (0) to the full filter (1)."""
         s = min(1.0, max(0.0, strength))
         white = tuple(1.0 + (w - 1.0) * s for w in self.white)
-        return Filter(self.id, self.name, self.description, white, self.grayscale)  # type: ignore[arg-type]
+        black = tuple(k * s for k in self.black)
+        return Filter(self.id, self.name, self.description, white, self.grayscale, black)  # type: ignore[arg-type]
 
 
 NEUTRAL = Filter("off", "Off", "Normal screen colours.", (1.0, 1.0, 1.0), False)
@@ -54,7 +58,14 @@ def filters_path() -> Path:
 def load_filters(path: Path | None = None) -> tuple[list[Filter], str]:
     data = json.loads((path or filters_path()).read_text(encoding="utf-8"))
     filters = [
-        Filter(f["id"], f["name"], f["description"], hex_to_rgb(f["whitePoint"]), bool(f["grayscale"]))
+        Filter(
+            f["id"],
+            f["name"],
+            f["description"],
+            hex_to_rgb(f["whitePoint"]),
+            bool(f["grayscale"]),
+            hex_to_rgb(f.get("blackPoint", "#000000")),
+        )
         for f in data["filters"]
     ]
     if data["default"] not in {f.id for f in filters}:
@@ -67,7 +78,7 @@ def gamma_ramps(f: Filter, size: int = 256) -> tuple[list[float], list[float], l
     if size < 2:
         raise ValueError("ramp size must be at least 2")
     steps = [i / (size - 1) for i in range(size)]
-    return tuple([x * w for x in steps] for w in f.white)  # type: ignore[return-value]
+    return tuple([k + x * (w - k) for x in steps] for w, k in zip(f.white, f.black))  # type: ignore[return-value]
 
 
 def color_matrix(f: Filter) -> list[list[float]]:
@@ -75,10 +86,12 @@ def color_matrix(f: Filter) -> list[list[float]]:
     m = [[0.0] * 5 for _ in range(5)]
     for out in range(3):
         for inp in range(3):
+            span = f.white[out] - f.black[out]
             if f.grayscale:
-                m[inp][out] = LUMA[inp] * f.white[out]
+                m[inp][out] = LUMA[inp] * span
             else:
-                m[inp][out] = f.white[out] if inp == out else 0.0
+                m[inp][out] = span if inp == out else 0.0
+        m[4][out] = f.black[out]  # translation row: lifts black to the ink colour
     m[3][3] = 1.0
     m[4][4] = 1.0
     return m
@@ -90,8 +103,8 @@ def relative_luminance(rgb: tuple[float, float, float]) -> float:
 
 
 def contrast_on_black(f: Filter) -> float:
-    """WCAG contrast between the filtered white and black — how readable text stays."""
-    return (relative_luminance(f.white) + 0.05) / 0.05
+    """WCAG contrast between the filtered white (paper) and black (ink) — how readable text stays."""
+    return (relative_luminance(f.white) + 0.05) / (relative_luminance(f.black) + 0.05)
 
 
 def blue_reduction(f: Filter) -> float:

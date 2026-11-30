@@ -63,9 +63,34 @@ def test_color_matrix_tint_and_grayscale():
 
     gray = next(f for f in FILTERS if f.grayscale)
     m = color_matrix(gray)
-    # Pure white in → filtered white out.
-    out = [sum(m[i][j] for i in range(3)) for j in range(3)]
+    # Pure white in → filtered white out; pure black in → the ink colour (translation row).
+    out = [sum(m[i][j] for i in range(3)) + m[4][j] for j in range(3)]
     assert out == pytest.approx(list(gray.white))
+    assert m[4][:3] == pytest.approx(list(gray.black))
     # Pure red and pure green come out as the same hue (grey), just different brightness.
     red, green = m[0][:3], m[1][:3]
     assert red[0] / red[2] == pytest.approx(green[0] / green[2])
+
+
+@pytest.mark.parametrize("f", FILTERS, ids=lambda f: f.id)
+def test_ink_is_warm_and_darker_than_paper(f):
+    r, g, b = f.black
+    assert r >= g >= b
+    assert all(k < w for k, w in zip(f.black, f.white))
+
+
+def test_eink_looks_like_an_e_reader():
+    eink = next(f for f in FILTERS if f.id == "eink")
+    assert eink.grayscale
+    # Real e-ink: no pure black, no bright white. Readable, but far gentler than a screen's 21:1.
+    assert eink.black != (0, 0, 0) and max(eink.white) < 0.95
+    assert 7 <= contrast_on_black(eink) <= 14
+
+
+def test_black_point_lifts_the_bottom_of_the_ramp_and_fades_with_strength():
+    eink = next(f for f in FILTERS if f.id == "eink")
+    r, g, b = gamma_ramps(eink, 256)
+    assert (r[0], g[0], b[0]) == pytest.approx(eink.black)
+    assert (r[-1], g[-1], b[-1]) == pytest.approx(eink.white)
+    assert eink.at_strength(0).black == pytest.approx((0, 0, 0))
+    assert eink.at_strength(0.5).black == pytest.approx(tuple(k / 2 for k in eink.black))

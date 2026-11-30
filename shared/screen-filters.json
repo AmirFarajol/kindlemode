@@ -20,8 +20,9 @@
     {
       "id": "eink",
       "name": "E-ink",
-      "description": "Grey tones on warm paper, like an e-reader. Removes distracting colour.",
-      "whitePoint": "#F4EFE4",
+      "description": "Like an e-reader: matte grey paper and soft charcoal ink, no colour, no glare.",
+      "whitePoint": "#E4DFD2",
+      "blackPoint": "#2E2C29",
       "grayscale": true
     },
     {

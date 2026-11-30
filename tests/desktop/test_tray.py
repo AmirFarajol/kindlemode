@@ -16,7 +16,7 @@ def tray(qapp, fake_backend, monkeypatch):
 def test_first_run_turns_on_default_gently(tray, fake_backend, qtbot):
     tray.start()
     assert tray.controller.active_id == tray.default_id
-    assert tray.controller.strength == 0.5  # start softly
+    assert tray.controller.strength == 0.75  # strong enough to see the difference
     assert tray.filter_actions[tray.default_id].isChecked()
 
 
