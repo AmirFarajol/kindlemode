@@ -1,0 +1,51 @@
+{
+  "$schema": "./reading-presets.schema.json",
+  "version": 1,
+  "default": "paper",
+  "presets": [
+    {
+      "id": "paper",
+      "name": "Paper",
+      "background": "#F7F4EC",
+      "text": "#1F1D1A",
+      "accent": "#7A6F5A",
+      "fontFamily": "serif",
+      "fontSize": 19,
+      "lineHeight": 1.6,
+      "marginPercent": 12
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "background": "#F1E7D0",
+      "text": "#3B2F22",
+      "accent": "#8A6A43",
+      "fontFamily": "serif",
+      "fontSize": 19,
+      "lineHeight": 1.6,
+      "marginPercent": 12
+    },
+    {
+      "id": "eink",
+      "name": "E-ink Contrast",
+      "background": "#FFFFFF",
+      "text": "#000000",
+      "accent": "#444444",
+      "fontFamily": "serif",
+      "fontSize": 20,
+      "lineHeight": 1.55,
+      "marginPercent": 10
+    },
+    {
+      "id": "night",
+      "name": "Night",
+      "background": "#14130F",
+      "text": "#D9D3C4",
+      "accent": "#9C927C",
+      "fontFamily": "serif",
+      "fontSize": 19,
+      "lineHeight": 1.65,
+      "marginPercent": 12
+    }
+  ]
+}

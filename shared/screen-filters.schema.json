@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KindleMode whole-screen filters",
+  "type": "object",
+  "required": ["version", "default", "filters"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 },
+    "default": { "type": "string" },
+    "filters": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "description", "whitePoint", "grayscale"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "whitePoint": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "What pure white becomes on screen. Black stays black." },
+          "grayscale": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}
