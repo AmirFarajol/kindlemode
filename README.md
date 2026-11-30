@@ -19,6 +19,8 @@ KindleMode sits in your menu bar (Mac) or system tray (Windows, Linux) and puts 
 
 It needs no permissions, never reads your screen, has no network access, and collects nothing.
 
+**Contents:** [Screenshots](#screenshots) · [Features](#main-features) · [Platforms](#supported-platforms) · [How to use](#how-to-use) · [Install on Mac](#mac-installation) · [Homebrew](#homebrew-installation) · [iPhone](#iphone-installation) · [Developer setup](#developer-setup) · [Building](#building-from-source) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure) · [Privacy and security](#privacy-and-security) · [Limitations](#known-limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Licence](#licence)
+
 ## Screenshots
 
 ![The same sample screen shown normally and through each KindleMode filter](assets/screenshots/filters-preview.png)
@@ -56,6 +58,31 @@ More in [docs/eye-comfort.md](docs/eye-comfort.md).
 | Linux, X11 | x86_64 | ✓ | Tint only | Preview: tested in CI on a virtual display |
 | Linux, Wayland | — | ✗ | ✗ | Not supported. Wayland doesn't let apps change screen colours. |
 | iPhone / iPad | iOS | Guide to built-in settings | Built-in Greyscale | Runs in Expo Go; not yet on TestFlight or the App Store |
+
+## How to use
+
+Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linux):
+
+| Menu item | What it does |
+|---|---|
+| **Off** | Normal screen colours. |
+| **Paper / Sepia / E-ink / Evening / Candlelight** | Turns that filter on across the whole screen. Hover over one to see what it's for. |
+| **Strength** | Light (25%), Medium (50%), Strong (75%) or Full (100%). |
+| **20-20-20 eye-break reminders** | Every 20 minutes, a notification reminds you to look about 6 m (20 ft) away for 20 seconds. |
+| **About KindleMode** | Version and which screen system is in use. |
+| **Quit KindleMode** | Puts your screen colours back to normal and closes the app. |
+
+The first time it opens, KindleMode turns on **Paper at 50%** so you can see the difference. After that it remembers your filter, strength and reminder setting. On a Mac, the first time you choose **E-ink** it asks for confirmation, because grayscale uses an undocumented macOS feature.
+
+**Suggested routine:** Paper or Sepia during the day, Evening after sunset, Candlelight in a dark room before sleep. Also lower your screen brightness at night; KindleMode works on top of it. Turn KindleMode off for photo, video or design work where colours must be accurate.
+
+**Command line** (on Mac the program is at `/Applications/KindleMode.app/Contents/MacOS/KindleMode`):
+
+```text
+KindleMode --list      show the filters and how much blue light each removes
+KindleMode --reset     put the screen colours back to normal and exit
+KindleMode --version   show the version
+```
 
 ## Mac installation
 
@@ -114,6 +141,56 @@ python scripts/build_desktop.py   # Windows .zip or Linux .tar.gz (run on that O
 ```
 
 Local builds are **unsigned**, so other computers will warn about them. See [signing and notarisation](docs/signing-and-notarization.md) and [docs/developing.md](docs/developing.md).
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| I can't see the icon | Mac: it's in the menu bar at the top right, and may be hidden behind the notch. Hold ⌘ and drag icons to make room. Windows: click **^** next to the clock. GNOME on Linux: install the AppIndicator extension. |
+| The screen stays grey or tinted after a crash | Open KindleMode again (it fixes this when it starts), or run `KindleMode --reset`. |
+| The filter disappeared after sleep or plugging in a display | KindleMode re-applies it within 30 seconds. Choosing the filter again re-applies it straight away. |
+| Colours look doubled or too strong | Turn off the OS's own filters: macOS *Accessibility → Display → Colour Filters*, Windows *Accessibility → Colour filters*, Night Shift / Night Light. |
+| "KindleMode is already running" | Only one copy can run at a time. Look for the existing icon. |
+| Linux says Wayland isn't supported | Log out and choose an "Xorg" / X11 session on the login screen, or use your desktop's Night Light. |
+| macOS: "Apple could not verify…" / Windows: "Windows protected your PC" | You have an unsigned development build. See the [Mac guide](docs/install-mac.md) and the [Windows and Linux guide](docs/install-windows-linux.md). |
+
+## Project structure
+
+```text
+desktop/     Menu-bar / tray app (Python + PySide6) for macOS, Windows and Linux
+  src/kindlemode/backends/   One screen-colour backend per OS
+iphone/      iPhone companion (Expo + React Native + TypeScript)
+shared/      Screen filters, reading presets and design tokens
+tests/       Desktop and shared tests (iPhone tests live in iphone/src)
+scripts/     Build, verify, icon, preview and Homebrew scripts
+packaging/   Homebrew cask template
+docs/        Guides for users, developers and maintainers
+.github/     CI, CodeQL, dependency review, draft releases, Dependabot
+```
+
+## Privacy and security
+
+- **No permissions:** no Screen Recording, Accessibility or admin rights. KindleMode changes how colours are shown and never reads the screen.
+- **No network:** no telemetry, analytics, update checks or accounts.
+- **Crash-safe:** anything that could outlive the app is recorded *before* it's switched on and undone on quit, on the next launch, or with `--reset`.
+- **Supply chain:** dependencies are pinned with hashes, CI actions are pinned to exact commits, and CI scans for secrets, vulnerable dependencies and code issues.
+- **Releases:** built by CI only, published as drafts for a maintainer to review, with SHA-256 checksums for every file.
+
+Full details are in [docs/security-model.md](docs/security-model.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Documentation
+
+| Guide | For |
+|---|---|
+| [install-mac.md](docs/install-mac.md) / [uninstall-mac.md](docs/uninstall-mac.md) | Mac users |
+| [install-windows-linux.md](docs/install-windows-linux.md) | Windows and Linux users |
+| [iphone.md](docs/iphone.md) | iPhone app, TestFlight and App Store |
+| [eye-comfort.md](docs/eye-comfort.md) | What each feature does for your eyes |
+| [homebrew.md](docs/homebrew.md) | Homebrew tap (planned) |
+| [developing.md](docs/developing.md) | Running, testing and building from source |
+| [releasing.md](docs/releasing.md) | Release checklist |
+| [signing-and-notarization.md](docs/signing-and-notarization.md) | Apple, Windows and Linux signing |
+| [security-model.md](docs/security-model.md) | Security design |
 
 ## Known limitations
 
