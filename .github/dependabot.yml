@@ -4,13 +4,12 @@ updates:
     directory: /desktop
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+  # The iPhone app's versions are chosen by the Expo SDK (`npx expo install --fix` on each SDK upgrade),
+  # so routine version bumps are turned off here. Dependabot SECURITY updates still open PRs.
   - package-ecosystem: npm
     directory: /iphone
     schedule: { interval: weekly }
-    open-pull-requests-limit: 5
-    groups:
-      expo:
-        patterns: ["expo", "expo-*", "react", "react-native", "jest-expo"]
+    open-pull-requests-limit: 0
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }

@@ -11,12 +11,15 @@ from PySide6.QtGui import QAction, QActionGroup, QGuiApplication, QIcon, QPainte
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
 from kindlemode import __version__
+from kindlemode.autostart import Autostart
 from kindlemode.backends import get_backend
 from kindlemode.backends.base import ScreenBackend
 from kindlemode.controller import ScreenController
 from kindlemode.filters import blue_reduction, load_filters
+from kindlemode.schedule import EVENING_CHOICES, MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm
 from kindlemode.state import state_dir
 
+SCHEDULE_CHECK_MS = 60_000
 STRENGTHS = [(0.25, "Light (25%)"), (0.5, "Medium (50%)"), (0.75, "Strong (75%)"), (1.0, "Full (100%)")]
 BREAK_MINUTES = 20
 BREAK_MESSAGE = "Look at something about 6 metres (20 feet) away for 20 seconds, and blink a few times."
@@ -43,9 +46,16 @@ def tray_icon() -> QIcon:
 
 
 class TrayApp:
-    def __init__(self, app: QApplication, backend: ScreenBackend, settings: QSettings | None = None) -> None:
+    def __init__(
+        self,
+        app: QApplication,
+        backend: ScreenBackend,
+        settings: QSettings | None = None,
+        autostart: Autostart | None = None,
+    ) -> None:
         self.app = app
         self.backend = backend
+        self.autostart = autostart or Autostart()
         # A plain .ini next to the crash-state file: same place on every OS, easy to remove.
         self.settings = settings or QSettings(str(state_dir() / "settings.ini"), QSettings.Format.IniFormat)
         filters, default_id = load_filters()
@@ -53,12 +63,23 @@ class TrayApp:
         self.default_id = default_id
         self.controller = ScreenController(backend, filters)
         self.controller.failed.connect(self._on_failed)
+        self.schedule = self._load_schedule()
+        self.auto = False
+        self._last_filter: str | None = None  # remembered by the tray-click toggle
+        self._resume_auto = False
 
         self.tray = QSystemTrayIcon(tray_icon())
         self.tray.setToolTip("KindleMode")
         self.menu = QMenu()
         self._build_menu()
         self.tray.setContextMenu(self.menu)
+        if sys.platform != "darwin":
+            # Windows/Linux: left-click the tray icon to switch the filter off and on again.
+            # (On macOS a click opens the menu, as menu-bar users expect.)
+            self.tray.activated.connect(self._on_tray_activated)
+
+        self.schedule_timer = QTimer(interval=SCHEDULE_CHECK_MS)
+        self.schedule_timer.timeout.connect(self._apply_schedule)
 
         self.break_timer = QTimer(interval=BREAK_MINUTES * 60 * 1000)
         self.break_timer.timeout.connect(self._eye_break)
@@ -75,6 +96,13 @@ class TrayApp:
         status = m.addAction("KindleMode")
         status.setEnabled(False)
         self.status_action = status
+        m.addSeparator()
+
+        self.auto_action = QAction("Automatic (by time of day)", m, checkable=True)
+        self.auto_action.setToolTip("Paper in the day, Evening after sunset, Candlelight late at night.")
+        self.auto_action.triggered.connect(self.set_auto)
+        m.addAction(self.auto_action)
+        self._build_schedule_menu(m.addMenu("Schedule"))
         m.addSeparator()
 
         self.filter_group = QActionGroup(m)
@@ -105,9 +133,32 @@ class TrayApp:
         self.break_action.setToolTip(f"Every {BREAK_MINUTES} minutes, a gentle reminder to rest your eyes.")
         self.break_action.toggled.connect(self.set_breaks)
         m.addAction(self.break_action)
+        self.login_action = QAction("Open at login", m, checkable=True)
+        self.login_action.setEnabled(self.autostart.supported)
+        self.login_action.triggered.connect(self.set_open_at_login)
+        m.addAction(self.login_action)
         m.addSeparator()
         m.addAction("About KindleMode", self.about)
         m.addAction("Quit KindleMode", self.app.quit)
+
+    def _build_schedule_menu(self, menu: QMenu) -> None:
+        self.schedule_summary = menu.addAction("")
+        self.schedule_summary.setEnabled(False)
+        menu.addSeparator()
+        self.time_actions: dict[str, dict] = {}
+        for key, title, choices in (
+            ("morning", "Paper from", MORNING_CHOICES),
+            ("evening", "Evening from", EVENING_CHOICES),
+            ("night", "Candlelight from", NIGHT_CHOICES),
+        ):
+            sub = menu.addMenu(title)
+            group = QActionGroup(sub)
+            self.time_actions[key] = {}
+            for value in choices:
+                label = "Never" if value is None else hhmm(value)
+                self.time_actions[key][value] = self._radio(
+                    sub, group, label, lambda _=False, k=key, v=value: self.set_schedule_time(k, v)
+                )
 
     @staticmethod
     def _radio(menu: QMenu, group: QActionGroup, text: str, slot) -> QAction:
@@ -122,6 +173,8 @@ class TrayApp:
         if filter_id and self._needs_grayscale_consent(filter_id) and not self._ask_grayscale_consent():
             self._sync_checks()
             return
+        if self.auto:  # picking a filter by hand takes over from the schedule
+            self._set_auto_flag(False)
         self.controller.set_filter(filter_id)
         self.settings.setValue("filter", filter_id or "off")
         self._sync_checks()
@@ -130,6 +183,76 @@ class TrayApp:
         self.controller.set_strength(value)
         self.settings.setValue("strength", value)
         self._sync_checks()
+
+    # --- automatic schedule -------------------------------------------------
+    def _load_schedule(self) -> Schedule:
+        def minutes(key: str, default):
+            value = self.settings.value(f"schedule/{key}", default)
+            if value in (None, "", "none", "None"):
+                return None
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return default
+
+        base = Schedule()
+        return base.with_times(
+            morning=minutes("morning", base.morning) or base.morning,
+            evening=minutes("evening", base.evening) or base.evening,
+            night=minutes("night", base.night),
+        )
+
+    def _set_auto_flag(self, on: bool) -> None:
+        self.auto = on
+        self.settings.setValue("auto", on)
+        if on:
+            self.schedule_timer.start()
+        else:
+            self.schedule_timer.stop()
+
+    def set_auto(self, on: bool) -> None:
+        self._set_auto_flag(on)
+        if on:
+            self._apply_schedule()
+        self._sync_checks()
+
+    def _apply_schedule(self) -> None:
+        if not self.auto:
+            return
+        target = self.schedule.filter_now()
+        if target != self.controller.active_id:
+            self.controller.set_filter(target)
+            self.settings.setValue("filter", target)
+            self._sync_checks()
+
+    def set_schedule_time(self, key: str, value: int | None) -> None:
+        self.schedule = self.schedule.with_times(**{key: value})
+        self.settings.setValue(f"schedule/{key}", "none" if getattr(self.schedule, key) is None else getattr(self.schedule, key))
+        self._apply_schedule()
+        self._sync_checks()
+
+    # --- tray click toggle --------------------------------------------------
+    def _on_tray_activated(self, reason) -> None:
+        if reason == QSystemTrayIcon.ActivationReason.Trigger:
+            self.toggle()
+
+    def toggle(self) -> None:
+        if self.controller.active_id is not None:
+            self._last_filter = self.controller.active_id
+            self._resume_auto = self.auto
+            self.choose(None)
+        elif self._resume_auto:
+            self.set_auto(True)
+        else:
+            self.choose(self._last_filter or self.default_id)
+
+    # --- open at login ------------------------------------------------------
+    def set_open_at_login(self, on: bool) -> None:
+        try:
+            self.autostart.enable() if on else self.autostart.disable()
+        except OSError as exc:
+            QMessageBox.warning(None, "KindleMode", f"Couldn't change Open at login.\n\n{exc}")
+        self.login_action.setChecked(self.autostart.is_enabled())
 
     def set_breaks(self, on: bool) -> None:
         self.settings.setValue("breaks", on)
@@ -171,8 +294,16 @@ class TrayApp:
         nearest = min(self.strength_actions, key=lambda v: abs(v - self.controller.strength))
         self.strength_actions[nearest].setChecked(True)
         name = self.controller.filters[fid].name if fid else "Off"
+        if self.auto:
+            name += " (automatic)"
         self.status_action.setText(f"KindleMode — {name}")
         self.tray.setToolTip(f"KindleMode — {name}")
+        self.auto_action.setChecked(self.auto)
+        self.schedule_summary.setText(self.schedule.describe())
+        for key, actions in self.time_actions.items():
+            current = getattr(self.schedule, key)
+            if current in actions:
+                actions[current].setChecked(True)
 
     def _on_failed(self, message: str) -> None:
         self.controller.turn_off_now()
@@ -193,6 +324,12 @@ class TrayApp:
         first_run = self.settings.value("filter") is None
         strength = float(self.settings.value("strength", 0.5 if first_run else 0.75))
         self.controller.set_strength(strength, animate=False)
+        self.login_action.setChecked(self.autostart.is_enabled())
+        self.break_action.setChecked(self.settings.value("breaks", False, type=bool))
+        if self.settings.value("auto", False, type=bool):
+            self.set_auto(True)
+            self.tray.show()
+            return
         saved = self.settings.value("filter", self.default_id)
         if saved not in self.controller.filters:
             saved = None
@@ -200,7 +337,6 @@ class TrayApp:
             saved = self.default_id  # never turn on an experimental mode without asking
         self.controller.set_filter(saved, animate=True)
         self.settings.setValue("filter", saved or "off")
-        self.break_action.setChecked(self.settings.value("breaks", False, type=bool))
         self._sync_checks()
         self.tray.show()
         if first_run:

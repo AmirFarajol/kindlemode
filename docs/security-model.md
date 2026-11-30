@@ -12,6 +12,7 @@ KindleMode changes how every screen on the computer looks. That's a privileged-s
 | Untrusted input | None from outside. The settings file is the only input and is read defensively (bad values fall back to defaults; a corrupt crash-state file counts as empty). |
 | Native code | Calls OS display APIs through `ctypes` with explicit argument and return types. Buffers are sized from the OS's reported table sizes. |
 | Single instance | A lock file stops two copies from fighting over the screen. |
+| Open at login | Off until you tick it. Per-user only, no admin rights: a LaunchAgent plist (macOS, written with `plistlib`), the HKCU `Run` registry value (Windows), or an XDG autostart file (Linux, `Exec=` quoted to the spec). It only starts KindleMode itself. Unticking removes it. |
 
 ## Never leaving the screen stuck (availability / safety)
 

@@ -17,7 +17,9 @@ cask "kindlemode" do
 
   app "KindleMode.app"
 
-  uninstall quit: "io.github.amirfarajol.kindlemode"
+  uninstall quit:      "io.github.amirfarajol.kindlemode",
+            launchctl: "io.github.amirfarajol.kindlemode",
+            delete:    "~/Library/LaunchAgents/io.github.amirfarajol.kindlemode.plist"
 
   zap trash: "~/Library/Application Support/KindleMode"
 end
