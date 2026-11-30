@@ -11,7 +11,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
 </p>
 
-> **Early prototype (0.1.0, unreleased).** It works and is tested, but there's no downloadable release yet. You can run it from source today.
+> **[⬇ Download PaperTint for Mac, Windows or Linux](https://github.com/AmirFarajol/papertint/releases/latest)** (free, version 0.1.0). This is an early release: please [report problems](https://github.com/AmirFarajol/papertint/issues).
 
 ## Introduction
 
@@ -19,7 +19,7 @@ PaperTint sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a
 
 It needs no permissions, never reads your screen, has no network access, and collects nothing.
 
-**Contents:** [Screenshots](#screenshots) · [Features](#main-features) · [Platforms](#supported-platforms) · [How to use](#how-to-use) · [Install on Mac](#mac-installation) · [Homebrew](#homebrew-installation) · [iPhone](#iphone-installation) · [Developer setup](#developer-setup) · [Building](#building-from-source) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure) · [Privacy and security](#privacy-and-security) · [Limitations](#known-limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Licence](#licence)
+**Contents:** [Screenshots](#screenshots) · [Features](#main-features) · [Platforms](#supported-platforms) · [How to use](#how-to-use) · [Download and install](#download-and-install) · [Homebrew](#homebrew-installation) · [iPhone](#iphone-installation) · [Developer setup](#developer-setup) · [Building](#building-from-source) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure) · [Privacy and security](#privacy-and-security) · [Limitations](#known-limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Licence](#licence)
 
 ## Screenshots
 
@@ -91,15 +91,34 @@ PaperTint --reset     put the screen colours back to normal and exit
 PaperTint --version   show the version
 ```
 
-## Mac installation
+## Download and install
 
-**Not available yet.** Once the first release is published:
+Get the latest version from the **[Releases page](https://github.com/AmirFarajol/papertint/releases/latest)**. It's free and needs no Python or developer tools.
 
-1. Download **PaperTint-&lt;version&gt;.dmg** from [Releases](https://github.com/AmirFarajol/papertint/releases).
+### Mac (macOS 14 or later, Apple Silicon or Intel)
+
+1. Download **PaperTint-0.1.0.dmg**.
 2. Open it and drag **PaperTint** into **Applications**.
-3. Open PaperTint. Look for the book icon in the menu bar.
+3. Open PaperTint. The first time, macOS says it "could not verify" the app, because the app isn't signed with an Apple certificate yet. Click **Done**, then go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. You only do this once.
+4. Look for the book icon in the menu bar.
 
-No Python or developer tools needed. See the [Mac guide](docs/install-mac.md), [uninstall guide](docs/uninstall-mac.md), and the [Windows and Linux guide](docs/install-windows-linux.md).
+### Windows 10 / 11
+
+1. Download **PaperTint-0.1.0-windows-x64.zip**.
+2. Right-click it → **Extract All…**, then open the folder and double-click **PaperTint.exe**.
+3. If "Windows protected your PC" appears, click **More info → Run anyway**.
+4. The book icon is in the system tray (click **^** next to the clock).
+
+### Linux (X11 session, x86_64)
+
+```bash
+tar -xzf PaperTint-0.1.0-linux-x86_64.tar.gz
+./PaperTint/PaperTint
+```
+
+Wayland sessions aren't supported yet. See the full guides: [Mac](docs/install-mac.md), [Windows and Linux](docs/install-windows-linux.md), [uninstalling on Mac](docs/uninstall-mac.md).
+
+**Check your download (optional):** compare `shasum -a 256 <file>` (Mac/Linux) or `certutil -hashfile <file> SHA256` (Windows) with **SHA256SUMS.txt** on the release page.
 
 ## Homebrew installation
 

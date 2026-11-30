@@ -2,7 +2,7 @@
 
 **Requires:** macOS 14 Sonoma or later, on Apple Silicon or Intel. You don't need Python or any developer tools.
 
-> **Status:** No release has been published yet. These steps apply from the first release (0.1.0).
+> **Download:** [PaperTint-0.1.0.dmg on the Releases page](https://github.com/AmirFarajol/papertint/releases/latest). The app isn't signed with an Apple certificate yet, so follow the **Open Anyway** step below the first time.
 
 ## Install
 
@@ -31,7 +31,7 @@ Click the PaperTint icon and tick **Open at login**. macOS may show a notificati
 
 ## "Apple could not verify 'PaperTint'…"
 
-Official releases are meant to be signed and notarised by Apple, so you shouldn't see this. If you do, it's an unsigned development build. Only continue if you got it from this repository:
+You'll see this the first time, because releases aren't signed with an Apple Developer certificate yet. Only continue if you downloaded PaperTint from this repository's Releases page:
 
 1. Try to open PaperTint once and close the warning.
 2. Go to **System Settings → Privacy & Security**, scroll down, and click **Open Anyway**.
