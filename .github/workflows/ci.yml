@@ -73,6 +73,10 @@ jobs:
           cache: npm
           cache-dependency-path: iphone/package-lock.json
       - run: npm ci --ignore-scripts
+      - name: Check versions match the Expo SDK
+        # Expo pins exact versions of react, react-native, typescript etc.; a mismatch can crash the app
+        # even when tests pass (e.g. React 19.3.1 against React Native's 19.3.0 renderer).
+        run: npx expo install --check
       - run: npm run typecheck
       - run: npm test -- --ci
       - name: Audit shipped npm dependencies (fail on high/critical)
