@@ -52,7 +52,7 @@
       "id": "candle",
       "name": "Candlelight",
       "description": "Very warm and dim, like reading by candlelight in a dark room before sleep.",
-      "whitePoint": "#BF8350",
+      "whitePoint": "#CD925C",
       "blackPoint": "#170E07",
       "grayscale": false,
       "texture": 0.35,

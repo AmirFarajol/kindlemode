@@ -35,9 +35,11 @@ from PySide6.QtGui import (
 from PySide6.QtWidgets import QWidget
 
 TILE = 256
-MAX_OPACITY = 0.085  # at texture 1.0: visible up close, invisible from reading distance
+# Eye comfort first: fine speckle at text-stroke size competes with letters, so the grain is
+# mostly soft, low-frequency cloudiness (paper feel) with only a little fine speckle.
+MAX_OPACITY = 0.055  # at texture 1.0: visible up close, invisible from reading distance
 MOTTLE_CELLS = 8  # low-frequency cloudiness, like uneven pulp
-FIBRES = 90  # short, faint curved strands, like the fibres in uncoated book paper
+FIBRES = 60  # short, faint curved strands, like the fibres in uncoated book paper
 PAGE_SHADE = 0.05  # at texture 1.0: edges this much darker than the middle, like a lit page
 
 
@@ -60,7 +62,7 @@ def grain_values(size: int = TILE, seed: int = 7) -> list[float]:
     out = []
     for y in range(size):
         for x in range(size):
-            v = 0.75 * rng.gauss(0, 0.5) + 0.45 * mottle(x, y)
+            v = 0.35 * rng.gauss(0, 0.5) + 0.8 * mottle(x, y)
             out.append(max(-1.0, min(1.0, v)))
     return out
 

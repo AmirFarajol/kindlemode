@@ -25,8 +25,8 @@ def test_every_filter_is_warm_not_cold(f):
 
 @pytest.mark.parametrize("f", FILTERS, ids=lambda f: f.id)
 def test_every_filter_keeps_text_readable(f):
-    # WCAG AA for body text is 4.5:1. Even the dimmest preset must stay above it.
-    assert contrast_on_black(f) >= 4.5
+    # WCAG AAA for body text is 7:1 (AA is 4.5:1). Even the dimmest mode must reach AAA.
+    assert contrast_on_black(f) >= 7
 
 
 def test_presets_get_progressively_warmer_towards_night():

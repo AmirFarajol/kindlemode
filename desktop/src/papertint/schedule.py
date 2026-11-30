@@ -8,6 +8,7 @@ from datetime import datetime
 MORNING_CHOICES = [5 * 60, 6 * 60, 7 * 60, 8 * 60, 9 * 60]
 EVENING_CHOICES = [16 * 60, 17 * 60, 18 * 60, 19 * 60, 20 * 60]
 NIGHT_CHOICES = [21 * 60, 22 * 60, 23 * 60, None]  # None = no night period
+WARMTH_RAMP = 60  # minutes the E-ink warm light takes to change, like a sunset
 
 
 def hhmm(minutes: int) -> str:
@@ -56,15 +57,23 @@ class Schedule:
         return self.filter_at(now.hour * 60 + now.minute)
 
     def warmth_at(self, minute_of_day: int) -> float:
-        """E-ink front-light warmth, like an e-reader's scheduled warmth: none by day,
-        warmer from the evening, fully warm at night."""
-        if self.morning <= minute_of_day < self.evening:
+        """E-ink front-light warmth, like an e-reader's scheduled warmth: none by day, then
+        warming gradually over WARMTH_RAMP minutes from the evening time (to half) and from the
+        night time (to full), so the eyes never see a sudden shift. Cools again in the morning."""
+        m = minute_of_day
+
+        def ramp(start: int, a: float, b: float) -> float:
+            return a + (b - a) * min(1.0, (m - start) / WARMTH_RAMP)
+
+        if self.morning <= m < self.evening:
             return 0.0
-        if self.night is not None and self.evening <= minute_of_day < self.night:
-            return 0.5
-        if self.night is None and minute_of_day >= self.evening:
-            return 0.75
-        return 1.0
+        if self.night is None:
+            return ramp(self.evening, 0.0, 0.75) if m >= self.evening else 0.75
+        if self.evening <= m < self.night:
+            return ramp(self.evening, 0.0, 0.5)
+        if m >= self.night:
+            return ramp(self.night, 0.5, 1.0)
+        return 1.0  # after midnight, before the morning
 
     def warmth_now(self, now: datetime | None = None) -> float:
         now = now or datetime.now()

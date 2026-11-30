@@ -62,7 +62,18 @@ def test_filter_now_and_helpers():
 def test_e_ink_warmth_schedule():
     s = Schedule()
     assert s.warmth_at(12 * 60) == 0.0  # cool by day
+    assert s.warmth_at(19 * 60) == 0.0  # warming starts at the evening time...
+    assert s.warmth_at(19 * 60 + 30) == 0.25  # ...gradually, never a sudden jump
     assert s.warmth_at(20 * 60) == 0.5  # warmer from the evening
+    assert s.warmth_at(22 * 60 + 30) == 0.75
     assert s.warmth_at(23 * 60) == 1.0  # amber at night
     assert s.warmth_at(3 * 60) == 1.0  # still night before the morning
     assert Schedule(night=None).warmth_at(23 * 60) == 0.75
+
+
+def test_warmth_never_jumps_by_more_than_a_tiny_step_per_minute():
+    s = Schedule()
+    values = [s.warmth_at(m) for m in range(24 * 60)]
+    steps = [abs(b - a) for a, b in zip(values, values[1:])]
+    # The only bigger change is the morning, when it cools back to daylight (faded on screen).
+    assert sorted(steps)[-2] <= 0.01

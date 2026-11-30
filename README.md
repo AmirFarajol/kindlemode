@@ -27,7 +27,7 @@ E-readers are calm to read on because they look like paper: no glare, no bright 
 | 16 grey tones, no colour | The whole screen goes grey and is reduced to exactly 16 tones |
 | Solid, print-like text | "Ink weight" darkens the soft edges of letters, so thin screen fonts look printed |
 | Contrast of about 15–20:1 | About 14:1: crisp, without the harshness of pure black on pure white |
-| Warm front light, scheduled for the evening | **E-ink warm light**: Off, Low, Medium, High, or **Automatic**: cool by day, warmer from the evening, amber at night |
+| Warm front light, scheduled for the evening | **E-ink warm light**: Off, Low, Medium, High, or **Automatic**: cool by day, warming gradually through the evening, amber at night |
 
 There are also four colour modes for when you need colour: **Paper**, **Sepia** (Kindle-style brown ink on cream), **Evening** and **Candlelight**.
 
@@ -51,14 +51,14 @@ It needs no permissions, never reads your screen, has no network access, and col
   | Sepia | Long sessions: cream pages, brown ink, like a Kindle sepia page | 20% |
   | **E-ink** | Like an e-reader: matte grey paper, 16 grey tones, paper grain, adjustable warm light | 15% by day, up to 36% with the warm light, + no colour |
   | Evening | After sunset: amber pages, dark-brown ink | 44% |
-  | Candlelight | A dark room before sleep | 69% |
+  | Candlelight | A dark room before sleep | 64% |
 
 - **Printed-looking text:** every mode darkens mid-tones slightly ("ink weight"), so thin screen fonts look like ink on paper instead of faint grey.
 - **Paper texture (Mac):** a very faint paper grain with fibres over the whole screen, strongest in E-ink, plus soft page lighting in the smooth modes. It ignores clicks and is hidden from screenshots.
 
 - **Strength control** from 25% to 100%.
 - **Smooth fades** between filters, with no sudden flashes.
-- **Readable by design:** every filter keeps text contrast above the WCAG AA level, and automated tests check this.
+- **Eye-friendly by design:** every mode keeps text contrast at the WCAG **AAA** level (7:1 or more), changes fade instead of flashing, the E-ink warm light shifts over an hour instead of jumping, and the paper grain is kept away from the size of text strokes. Automated tests check all of this.
 - **Automatic schedule:** Paper in the day, Evening after sunset, Candlelight late at night, with times you choose.
 - **20-20-20 eye-break reminders** (optional).
 - **Open at login** and, on Windows and Linux, one-click on/off from the tray icon.
