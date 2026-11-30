@@ -6,7 +6,7 @@ The iPhone app lives in `iphone/` and uses **Expo** (React Native, TypeScript).
 
 ## What the iPhone app does
 
-iOS doesn't let any app change colours outside itself, so the iPhone can't have a true KindleMode whole-screen filter. The app instead:
+iOS doesn't let any app change colours outside itself, so the iPhone can't have a true PaperTint whole-screen filter. The app instead:
 
 1. **Whole screen tab:** step-by-step instructions for iOS's built-in equivalents: Colour Filters (Greyscale or Colour Tint), Reduce White Point, Night Shift, and the Accessibility Shortcut (triple-click to toggle). Also the 20-20-20 eye-care tips. The steps are in `iphone/src/guide.ts`.
 2. **Reader tab:** a paper-like reader with the shared reading presets.
@@ -17,8 +17,8 @@ The app doesn't link directly into Settings sub-pages: the only way is the undoc
 
 | Setting | Value | Where |
 |---|---|---|
-| Display name | KindleMode | `iphone/app.json` → `expo.name` |
-| Bundle identifier | `io.github.amirfarajol.kindlemode` | `expo.ios.bundleIdentifier` — **permanent once submitted to App Store Connect** |
+| Display name | PaperTint | `iphone/app.json` → `expo.name` |
+| Bundle identifier | `io.github.amirfarajol.papertint` | `expo.ios.bundleIdentifier` — **permanent once submitted to App Store Connect** |
 | Version | 0.1.0 (must match the Mac app) | `expo.version` |
 | Build number | 1 (increase for every TestFlight/App Store upload) | `expo.ios.buildNumber` |
 | Encryption | `usesNonExemptEncryption: false` (no custom encryption) | `expo.ios.config` |
@@ -27,7 +27,7 @@ The app doesn't link directly into Settings sub-pages: the only way is the undoc
 
 ### iOS permissions
 
-KindleMode currently requests **no permissions** — no camera, photos, location, contacts, tracking or network-based features. `infoPlist` is empty on purpose. If a future feature needs a permission, add its `NS…UsageDescription` string with a plain explanation and document it here.
+PaperTint currently requests **no permissions** — no camera, photos, location, contacts, tracking or network-based features. `infoPlist` is empty on purpose. If a future feature needs a permission, add its `NS…UsageDescription` string with a plain explanation and document it here.
 
 ## Development
 
@@ -76,16 +76,12 @@ Before submitting:
 
 - **App Store Connect record** with the bundle ID above.
 - **Screenshots** for 6.9" iPhone (1320×2868 or 1290×2796) and 13" iPad if iPad is supported. Store them in `assets/screenshots/ios/`.
-- **Privacy policy URL** (required for every app). Suggested text: KindleMode collects no data.
+- **Privacy policy URL** (required for every app). Suggested text: PaperTint collects no data.
 - **App Privacy** questionnaire → "Data Not Collected".
 - **Age rating** questionnaire.
 - **Support URL** — can be the GitHub repository's Issues page.
 - Description, keywords, category (Books), copyright.
-- Review guidelines: see **Known risk** below.
-
-## Known risk: the name
-
-"Kindle" is a trademark of Amazon. App Review guideline 5.2 (Intellectual Property) commonly rejects apps whose names use another company's trademark, and Amazon could object to the name anywhere it's distributed. Decide on the final public name **before** the first App Store submission — the bundle identifier can stay as it is, but changing a published app's name and repository later is disruptive.
+- Review guidelines: the name **PaperTint** was chosen to avoid other companies' trademarks (guideline 5.2). Check the App Store for a clash again right before submitting.
 
 ## Free accounts and limits
 

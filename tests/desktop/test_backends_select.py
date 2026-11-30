@@ -2,7 +2,7 @@ import sys
 
 import pytest
 
-from kindlemode import backends
+from papertint import backends
 
 
 def test_wayland_is_refused_with_explanation(monkeypatch):
@@ -22,6 +22,6 @@ def test_unknown_platform(monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 def test_windows_backend_loads():
-    from kindlemode.backends.windows import WindowsBackend
+    from papertint.backends.windows import WindowsBackend
 
     WindowsBackend()  # Magnification.dll must be present on Windows 8+

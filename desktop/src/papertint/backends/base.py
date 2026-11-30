@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from kindlemode.filters import Filter
+from papertint.filters import Filter
 
 
 class ScreenBackend:

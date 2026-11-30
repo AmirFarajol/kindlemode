@@ -25,7 +25,7 @@ jobs:
       - name: Check tag matches app versions
         run: |
           TAG="${GITHUB_REF_NAME#v}"
-          PY_VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' desktop/src/kindlemode/__init__.py)
+          PY_VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' desktop/src/papertint/__init__.py)
           IOS_VERSION=$(python3 -c "import json;print(json.load(open('iphone/app.json'))['expo']['version'])")
           echo "tag=$TAG mac=$PY_VERSION iphone=$IOS_VERSION"
           test "$TAG" = "$PY_VERSION" && test "$TAG" = "$IOS_VERSION"
@@ -60,7 +60,7 @@ jobs:
 
       - name: Build
         env:
-          KINDLEMODE_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          PAPERTINT_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
         run: scripts/build_mac.sh
 
       - name: Notarise
@@ -71,10 +71,10 @@ jobs:
           ISSUER: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
         run: |
           echo "$KEY_P8_BASE64" | base64 --decode > "$RUNNER_TEMP/notary.p8"
-          xcrun notarytool submit dist/KindleMode-*.dmg --key "$RUNNER_TEMP/notary.p8" --key-id "$KEY_ID" --issuer "$ISSUER" --wait
-          xcrun stapler staple dist/KindleMode-*.dmg
+          xcrun notarytool submit dist/PaperTint-*.dmg --key "$RUNNER_TEMP/notary.p8" --key-id "$KEY_ID" --issuer "$ISSUER" --wait
+          xcrun stapler staple dist/PaperTint-*.dmg
           rm "$RUNNER_TEMP/notary.p8"
-          (cd dist && shasum -a 256 KindleMode-*.dmg KindleMode-*-macOS.zip > SHA256SUMS.txt)
+          (cd dist && shasum -a 256 PaperTint-*.dmg PaperTint-*-macOS.zip > SHA256SUMS.txt)
 
       - name: Verify DMG
         env:
@@ -143,7 +143,7 @@ jobs:
         run: |
           VERSION="${TAG#v}"
           awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
-          { echo; echo "## Install"; echo; echo "- **Mac:** download **KindleMode-$VERSION.dmg**, open it and drag KindleMode into Applications. See [docs/install-mac.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/install-mac.md)."; echo "- **Windows / Linux (preview):** see [docs/install-windows-linux.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/install-windows-linux.md)."; echo; echo "## SHA-256"; echo; echo '```'; cat dist/SHA256SUMS.txt; echo '```'; } >> notes.md
+          { echo; echo "## Install"; echo; echo "- **Mac:** download **PaperTint-$VERSION.dmg**, open it and drag PaperTint into Applications. See [docs/install-mac.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/install-mac.md)."; echo "- **Windows / Linux (preview):** see [docs/install-windows-linux.md](https://github.com/$GITHUB_REPOSITORY/blob/$TAG/docs/install-windows-linux.md)."; echo; echo "## SHA-256"; echo; echo '```'; cat dist/SHA256SUMS.txt; echo '```'; } >> notes.md
           PRERELEASE=""; [[ "$VERSION" == 0.* || "$VERSION" == *-* ]] && PRERELEASE="--prerelease"
           gh release create "$TAG" dist/* \
-            --repo "$GITHUB_REPOSITORY" --draft $PRERELEASE --title "KindleMode $VERSION" --notes-file notes.md
+            --repo "$GITHUB_REPOSITORY" --draft $PRERELEASE --title "PaperTint $VERSION" --notes-file notes.md

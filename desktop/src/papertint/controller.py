@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from kindlemode.backends.base import ScreenBackend
-from kindlemode.filters import NEUTRAL, Filter
+from papertint.backends.base import ScreenBackend
+from papertint.filters import NEUTRAL, Filter
 
 FADE_STEPS = 12
 FADE_INTERVAL_MS = 30  # ~0.36 s: gentle, never a sudden flash

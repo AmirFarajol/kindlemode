@@ -1,18 +1,18 @@
 # Security model
 
-KindleMode changes how every screen on the computer looks. That's a privileged-sounding job, so the design keeps the app's reach as small as possible and makes sure it can never leave a screen stuck.
+PaperTint changes how every screen on the computer looks. That's a privileged-sounding job, so the design keeps the app's reach as small as possible and makes sure it can never leave a screen stuck.
 
 ## What the desktop app can and can't do
 
 | Concern | Decision |
 |---|---|
-| Permissions | None requested. KindleMode **never reads the screen**. It only changes the display's colour output tables. No Screen Recording, Accessibility, camera, microphone, location or admin rights. No installer and no background service. |
+| Permissions | None requested. PaperTint **never reads the screen**. It only changes the display's colour output tables. No Screen Recording, Accessibility, camera, microphone, location or admin rights. No installer and no background service. |
 | Network | No network code at all. Qt's network module is excluded from the bundle. No telemetry, analytics, update checks or accounts. |
-| Files written | Only its own folder: `settings.ini`, a lock file, and `persistent-effects.json` (macOS `~/Library/Application Support/KindleMode`, Windows `%APPDATA%\KindleMode`, Linux `~/.local/state/KindleMode`). Written atomically. |
+| Files written | Only its own folder: `settings.ini`, a lock file, and `persistent-effects.json` (macOS `~/Library/Application Support/PaperTint`, Windows `%APPDATA%\PaperTint`, Linux `~/.local/state/PaperTint`). Written atomically. |
 | Untrusted input | None from outside. The settings file is the only input and is read defensively (bad values fall back to defaults; a corrupt crash-state file counts as empty). |
 | Native code | Calls OS display APIs through `ctypes` with explicit argument and return types. Buffers are sized from the OS's reported table sizes. |
 | Single instance | A lock file stops two copies from fighting over the screen. |
-| Open at login | Off until you tick it. Per-user only, no admin rights: a LaunchAgent plist (macOS, written with `plistlib`), the HKCU `Run` registry value (Windows), or an XDG autostart file (Linux, `Exec=` quoted to the spec). It only starts KindleMode itself. Unticking removes it. |
+| Open at login | Off until you tick it. Per-user only, no admin rights: a LaunchAgent plist (macOS, written with `plistlib`), the HKCU `Run` registry value (Windows), or an XDG autostart file (Linux, `Exec=` quoted to the spec). It only starts PaperTint itself. Unticking removes it. |
 
 ## Never leaving the screen stuck (availability / safety)
 
@@ -22,7 +22,7 @@ KindleMode changes how every screen on the computer looks. That's a privileged-s
 | macOS grayscale (private API, opt-in) | **Stays on** | Recorded on disk *before* it's enabled; cleared on quit, Ctrl-C/SIGTERM/SIGHUP, next launch, and `--reset`. Tested with a simulated hard crash on real hardware. Asks for consent before first use. |
 | Windows | Removed by Windows | — |
 | Linux X11 gamma | **Stays changed** | Original gamma saved and restored on quit; recorded on disk; reset on next launch or `--reset`. |
-| Wayland | Refused | XWayland would accept the calls but they don't affect the screen, so KindleMode says so and exits rather than pretending. |
+| Wayland | Refused | XWayland would accept the calls but they don't affect the screen, so PaperTint says so and exits rather than pretending. |
 
 Every failure from an OS API turns the filter off and shows a message instead of leaving a half-applied state.
 

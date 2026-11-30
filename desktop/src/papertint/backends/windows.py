@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import ctypes
 
-from kindlemode.backends.base import ScreenBackend
-from kindlemode.filters import NEUTRAL, Filter, color_matrix
+from papertint.backends.base import ScreenBackend
+from papertint.filters import NEUTRAL, Filter, color_matrix
 
 MatrixType = (ctypes.c_float * 5) * 5
 

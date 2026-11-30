@@ -1,13 +1,13 @@
 <p align="center">
-  <img src="assets/icon/kindlemode-1024.png" width="128" alt="KindleMode icon: an open book on warm paper">
+  <img src="assets/icon/papertint-1024.png" width="128" alt="PaperTint icon: an open book on warm paper">
 </p>
 
-<h1 align="center">KindleMode</h1>
+<h1 align="center">PaperTint</h1>
 
 <p align="center">Make your whole screen calmer and more paper-like: warm, soft, and easier on the eyes.<br>For macOS, Windows and Linux, with an iPhone companion.</p>
 
 <p align="center">
-  <a href="https://github.com/AmirFarajol/kindlemode/actions/workflows/ci.yml"><img src="https://github.com/AmirFarajol/kindlemode/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/AmirFarajol/papertint/actions/workflows/ci.yml"><img src="https://github.com/AmirFarajol/papertint/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
 </p>
 
@@ -15,7 +15,7 @@
 
 ## Introduction
 
-KindleMode sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a gentle filter over **everything** on screen: every app, web page and document. White becomes warm paper, black stays black, and blue light drops, especially in the evening. Turn on **E-ink** to remove colour altogether.
+PaperTint sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a gentle filter over **everything** on screen: every app, web page and document. White becomes warm paper, black stays black, and blue light drops, especially in the evening. Turn on **E-ink** to remove colour altogether.
 
 It needs no permissions, never reads your screen, has no network access, and collects nothing.
 
@@ -23,9 +23,9 @@ It needs no permissions, never reads your screen, has no network access, and col
 
 ## Screenshots
 
-![The same sample screen shown normally and through each KindleMode filter](assets/screenshots/filters-preview.png)
+![The same sample screen shown normally and through each PaperTint filter](assets/screenshots/filters-preview.png)
 
-*Simulated preview: KindleMode changes the display's colour output, which screenshots can't capture, so this image applies the same colour maths to a sample screen.*
+*Simulated preview: PaperTint changes the display's colour output, which screenshots can't capture, so this image applies the same colour maths to a sample screen.*
 
 ## Main features
 
@@ -73,31 +73,31 @@ Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linu
 | **Paper / Sepia / E-ink / Evening / Candlelight** | Turns that filter on across the whole screen. Hover over one to see what it's for. |
 | **Strength** | Light (25%), Medium (50%), Strong (75%) or Full (100%). |
 | **20-20-20 eye-break reminders** | Every 20 minutes, a notification reminds you to look about 6 m (20 ft) away for 20 seconds. |
-| **Open at login** | Starts KindleMode every time you log in. Untick to stop. |
-| **About KindleMode** | Version and which screen system is in use. |
-| **Quit KindleMode** | Puts your screen colours back to normal and closes the app. |
+| **Open at login** | Starts PaperTint every time you log in. Untick to stop. |
+| **About PaperTint** | Version and which screen system is in use. |
+| **Quit PaperTint** | Puts your screen colours back to normal and closes the app. |
 
 **Windows and Linux:** left-click the tray icon to switch the filter off, and click again to bring it back. Right-click opens the menu.
 
-The first time it opens, KindleMode turns on **Paper at 50%** so you can see the difference. After that it remembers your filter, strength, schedule and reminder setting. On a Mac, the first time you choose **E-ink** it asks for confirmation, because grayscale uses an undocumented macOS feature.
+The first time it opens, PaperTint turns on **Paper at 50%** so you can see the difference. After that it remembers your filter, strength, schedule and reminder setting. On a Mac, the first time you choose **E-ink** it asks for confirmation, because grayscale uses an undocumented macOS feature.
 
-**Suggested routine:** Paper or Sepia during the day, Evening after sunset, Candlelight in a dark room before sleep. Also lower your screen brightness at night; KindleMode works on top of it. Turn KindleMode off for photo, video or design work where colours must be accurate.
+**Suggested routine:** Paper or Sepia during the day, Evening after sunset, Candlelight in a dark room before sleep. Also lower your screen brightness at night; PaperTint works on top of it. Turn PaperTint off for photo, video or design work where colours must be accurate.
 
-**Command line** (on Mac the program is at `/Applications/KindleMode.app/Contents/MacOS/KindleMode`):
+**Command line** (on Mac the program is at `/Applications/PaperTint.app/Contents/MacOS/PaperTint`):
 
 ```text
-KindleMode --list      show the filters and how much blue light each removes
-KindleMode --reset     put the screen colours back to normal and exit
-KindleMode --version   show the version
+PaperTint --list      show the filters and how much blue light each removes
+PaperTint --reset     put the screen colours back to normal and exit
+PaperTint --version   show the version
 ```
 
 ## Mac installation
 
 **Not available yet.** Once the first release is published:
 
-1. Download **KindleMode-&lt;version&gt;.dmg** from [Releases](https://github.com/AmirFarajol/kindlemode/releases).
-2. Open it and drag **KindleMode** into **Applications**.
-3. Open KindleMode. Look for the book icon in the menu bar.
+1. Download **PaperTint-&lt;version&gt;.dmg** from [Releases](https://github.com/AmirFarajol/papertint/releases).
+2. Open it and drag **PaperTint** into **Applications**.
+3. Open PaperTint. Look for the book icon in the menu bar.
 
 No Python or developer tools needed. See the [Mac guide](docs/install-mac.md), [uninstall guide](docs/uninstall-mac.md), and the [Windows and Linux guide](docs/install-windows-linux.md).
 
@@ -114,12 +114,12 @@ No Python or developer tools needed. See the [Mac guide](docs/install-mac.md), [
 Requirements: Python 3.11+, Node.js 22 (iPhone app only), and Git. On Linux you also need an X11 session with `libX11` and `libXrandr`.
 
 ```bash
-git clone https://github.com/AmirFarajol/kindlemode.git
-cd kindlemode/desktop
+git clone https://github.com/AmirFarajol/papertint.git
+cd papertint/desktop
 python3 -m venv .venv
 .venv/bin/pip install --require-hashes -r requirements-dev.lock
 .venv/bin/pip install --no-deps -e .
-.venv/bin/python -m kindlemode
+.venv/bin/python -m papertint
 ```
 
 On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\python`.
@@ -154,10 +154,10 @@ Local builds are **unsigned**, so other computers will warn about them. See [sig
 | Problem | Fix |
 |---|---|
 | I can't see the icon | Mac: it's in the menu bar at the top right, and may be hidden behind the notch. Hold ⌘ and drag icons to make room. Windows: click **^** next to the clock. GNOME on Linux: install the AppIndicator extension. |
-| The screen stays grey or tinted after a crash | Open KindleMode again (it fixes this when it starts), or run `KindleMode --reset`. |
-| The filter disappeared after sleep or plugging in a display | KindleMode re-applies it within 30 seconds. Choosing the filter again re-applies it straight away. |
+| The screen stays grey or tinted after a crash | Open PaperTint again (it fixes this when it starts), or run `PaperTint --reset`. |
+| The filter disappeared after sleep or plugging in a display | PaperTint re-applies it within 30 seconds. Choosing the filter again re-applies it straight away. |
 | Colours look doubled or too strong | Turn off the OS's own filters: macOS *Accessibility → Display → Colour Filters*, Windows *Accessibility → Colour filters*, Night Shift / Night Light. |
-| "KindleMode is already running" | Only one copy can run at a time. Look for the existing icon. |
+| "PaperTint is already running" | Only one copy can run at a time. Look for the existing icon. |
 | Linux says Wayland isn't supported | Log out and choose an "Xorg" / X11 session on the login screen, or use your desktop's Night Light. |
 | macOS: "Apple could not verify…" / Windows: "Windows protected your PC" | You have an unsigned development build. See the [Mac guide](docs/install-mac.md) and the [Windows and Linux guide](docs/install-windows-linux.md). |
 
@@ -165,7 +165,7 @@ Local builds are **unsigned**, so other computers will warn about them. See [sig
 
 ```text
 desktop/     Menu-bar / tray app (Python + PySide6) for macOS, Windows and Linux
-  src/kindlemode/backends/   One screen-colour backend per OS
+  src/papertint/backends/   One screen-colour backend per OS
 iphone/      iPhone companion (Expo + React Native + TypeScript)
 shared/      Screen filters, reading presets and design tokens
 tests/       Desktop and shared tests (iPhone tests live in iphone/src)
@@ -177,7 +177,7 @@ docs/        Guides for users, developers and maintainers
 
 ## Privacy and security
 
-- **No permissions:** no Screen Recording, Accessibility or admin rights. KindleMode changes how colours are shown and never reads the screen.
+- **No permissions:** no Screen Recording, Accessibility or admin rights. PaperTint changes how colours are shown and never reads the screen.
 - **No network:** no telemetry, analytics, update checks or accounts.
 - **Crash-safe:** anything that could outlive the app is recorded *before* it's switched on and undone on quit, on the next launch, or with `--reset`.
 - **Supply chain:** dependencies are pinned with hashes, CI actions are pinned to exact commits, and CI scans for secrets, vulnerable dependencies and code issues.
@@ -202,13 +202,12 @@ Full details are in [docs/security-model.md](docs/security-model.md). To report 
 ## Known limitations
 
 - **Wayland** isn't supported on Linux yet. On X11, E-ink gives the warm tint but can't remove colour.
-- **Mac E-ink** uses an undocumented macOS function. If KindleMode is force-quit, grayscale stays on until you open KindleMode again or run `KindleMode --reset`.
+- **Mac E-ink** uses an undocumented macOS function. If PaperTint is force-quit, grayscale stays on until you open PaperTint again or run `PaperTint --reset`.
 - Mac, Windows and Linux builds aren't signed yet, so macOS Gatekeeper and Windows SmartScreen will warn.
 - The Windows and Linux builds, and the Intel half of the Mac build, haven't been tested on real hardware yet.
 - The schedule uses fixed clock times, not your local sunset.
 - No global keyboard shortcut yet.
-- Screen recordings and screenshots show normal colours. KindleMode only changes what your eyes see.
-- **Name:** "Kindle" is an Amazon trademark. The public name may need to change before App Store submission (see [docs/iphone.md](docs/iphone.md#known-risk-the-name)).
+- Screen recordings and screenshots show normal colours. PaperTint only changes what your eyes see.
 
 ## Roadmap
 
@@ -218,8 +217,8 @@ Full details are in [docs/security-model.md](docs/security-model.md). To report 
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md). For how KindleMode handles security, see [docs/security-model.md](docs/security-model.md).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md). For how PaperTint handles security, see [docs/security-model.md](docs/security-model.md).
 
 ## Licence
 
-[MIT](LICENSE) © 2026 KindleMode contributors.
+[MIT](LICENSE) © 2026 PaperTint contributors.

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import sys
 
-from kindlemode.backends.base import ScreenBackend, UnsupportedBackend
+from papertint.backends.base import ScreenBackend, UnsupportedBackend
 
 
 def is_wayland() -> bool:
@@ -15,11 +15,11 @@ def is_wayland() -> bool:
 def get_backend() -> ScreenBackend:
     try:
         if sys.platform == "darwin":
-            from kindlemode.backends.macos import MacBackend
+            from papertint.backends.macos import MacBackend
 
             return MacBackend()
         if sys.platform == "win32":
-            from kindlemode.backends.windows import WindowsBackend
+            from papertint.backends.windows import WindowsBackend
 
             return WindowsBackend()
         if sys.platform.startswith("linux"):
@@ -28,7 +28,7 @@ def get_backend() -> ScreenBackend:
                     "Wayland doesn't let apps change screen colours yet. Log in with an X11 (\"Xorg\") "
                     "session, or use your desktop's built-in Night Light."
                 )
-            from kindlemode.backends.x11 import X11Backend
+            from papertint.backends.x11 import X11Backend
 
             return X11Backend()
     except OSError as exc:  # missing system library, no display, etc.

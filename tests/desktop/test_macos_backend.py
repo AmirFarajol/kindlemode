@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from kindlemode.filters import load_filters
-from kindlemode.state import PersistentEffects
+from papertint.filters import load_filters
+from papertint.state import PersistentEffects
 
 pytestmark = pytest.mark.skipif(sys.platform != "darwin", reason="macOS only")
 FILTERS = {f.id: f for f in load_filters()[0]}
@@ -48,7 +48,7 @@ class FakeCG:
 
 @pytest.fixture
 def mac(tmp_path, monkeypatch):
-    from kindlemode.backends import macos
+    from papertint.backends import macos
 
     path = tmp_path / "effects.json"
     fake = FakeCG(path)

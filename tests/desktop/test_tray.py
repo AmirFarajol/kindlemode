@@ -1,7 +1,7 @@
 import pytest
 from PySide6.QtWidgets import QMessageBox
 
-from kindlemode.app import TrayApp, main
+from papertint.app import TrayApp, main
 
 
 @pytest.fixture
@@ -55,7 +55,7 @@ def test_failure_turns_filter_off_and_warns(tray, fake_backend, monkeypatch):
 
 
 def test_cli_list(capsys):
-    assert main(["kindlemode", "--list"]) == 0
+    assert main(["papertint", "--list"]) == 0
     out = capsys.readouterr().out
     assert "paper" in out and "blue" in out
 
@@ -63,7 +63,7 @@ def test_cli_list(capsys):
 # --- automatic schedule -------------------------------------------------------
 from datetime import datetime  # noqa: E402
 
-import kindlemode.schedule as schedule_mod  # noqa: E402
+import papertint.schedule as schedule_mod  # noqa: E402
 
 
 def freeze_time(monkeypatch, hour, minute=0):

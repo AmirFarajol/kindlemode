@@ -1,8 +1,8 @@
-"""Open KindleMode at login, using each system's own per-user mechanism (no admin rights).
+"""Open PaperTint at login, using each system's own per-user mechanism (no admin rights).
 
-- macOS:   ~/Library/LaunchAgents/io.github.amirfarajol.kindlemode.plist
-- Windows: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run  ->  "KindleMode"
-- Linux:   ~/.config/autostart/kindlemode.desktop  (XDG autostart)
+- macOS:   ~/Library/LaunchAgents/io.github.amirfarajol.papertint.plist
+- Windows: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run  ->  "PaperTint"
+- Linux:   ~/.config/autostart/papertint.desktop  (XDG autostart)
 """
 
 from __future__ import annotations
@@ -12,13 +12,13 @@ import plistlib
 import sys
 from pathlib import Path
 
-LABEL = "io.github.amirfarajol.kindlemode"
+LABEL = "io.github.amirfarajol.papertint"
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_VALUE = "KindleMode"
+RUN_VALUE = "PaperTint"
 
 
 def launch_command() -> list[str]:
-    """How to start this copy of KindleMode: the packaged app, or Python + module from source."""
+    """How to start this copy of PaperTint: the packaged app, or Python + module from source."""
     if getattr(sys, "frozen", False):
         return [sys.executable]
     python = sys.executable
@@ -26,7 +26,7 @@ def launch_command() -> list[str]:
         pythonw = Path(python).with_name("pythonw.exe")
         if pythonw.exists():
             python = str(pythonw)
-    return [python, "-m", "kindlemode"]
+    return [python, "-m", "papertint"]
 
 
 def desktop_exec(args: list[str]) -> str:
@@ -57,7 +57,7 @@ class Autostart:
             return self.home / "Library" / "LaunchAgents" / f"{LABEL}.plist"
         if self.platform.startswith("linux"):
             config = Path(os.environ.get("XDG_CONFIG_HOME", self.home / ".config"))
-            return config / "autostart" / "kindlemode.desktop"
+            return config / "autostart" / "papertint.desktop"
         return None
 
     @property
@@ -79,7 +79,7 @@ class Autostart:
         return (
             "[Desktop Entry]\n"
             "Type=Application\n"
-            "Name=KindleMode\n"
+            "Name=PaperTint\n"
             "Comment=Calmer, paper-like screen colours\n"
             f"Exec={desktop_exec(self.command)}\n"
             "Terminal=false\n"

@@ -2,7 +2,7 @@
 
 Tint only — gamma ramps can't make the screen grey. Gamma STAYS changed after the process
 exits, so we save each screen's original ramps, restore them on quit, and record that a change
-is active so the next launch (or `kindlemode --reset`) can restore a normal linear ramp.
+is active so the next launch (or `papertint --reset`) can restore a normal linear ramp.
 Wayland is not supported: XWayland accepts the calls but they don't change the real screen.
 """
 
@@ -11,9 +11,9 @@ from __future__ import annotations
 import ctypes
 import ctypes.util
 
-from kindlemode.backends.base import ScreenBackend
-from kindlemode.filters import NEUTRAL, Filter, gamma_ramps
-from kindlemode.state import PersistentEffects
+from papertint.backends.base import ScreenBackend
+from papertint.filters import NEUTRAL, Filter, gamma_ramps
+from papertint.state import PersistentEffects
 
 GAMMA = "x11-gamma"
 c_ulong = ctypes.c_ulong

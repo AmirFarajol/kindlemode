@@ -1,6 +1,6 @@
-# Contributing to KindleMode
+# Contributing to PaperTint
 
-Thanks for helping. KindleMode is small on purpose: a calmer screen, no accounts, no network, no permissions.
+Thanks for helping. PaperTint is small on purpose: a calmer screen, no accounts, no network, no permissions.
 
 ## Ground rules
 
@@ -36,10 +36,10 @@ cd iphone && npm ci && npm test && npm run typecheck
 
 ## Screen-changing code
 
-Backends in `desktop/src/kindlemode/backends/` change the real display. Rules:
+Backends in `desktop/src/papertint/backends/` change the real display. Rules:
 
 - Anything that can outlive the process must be recorded with `PersistentEffects.mark()` **before** it's enabled, and undone by `reset()` and `recover()`.
-- Unit tests must never touch the real screen. Use the fakes in `tests/desktop/conftest.py`. Real-screen tests go in `test_platform_integration.py` behind `KINDLEMODE_SCREEN_TESTS=1`.
+- Unit tests must never touch the real screen. Use the fakes in `tests/desktop/conftest.py`. Real-screen tests go in `test_platform_integration.py` behind `PAPERTINT_SCREEN_TESTS=1`.
 
 ## Commit messages
 

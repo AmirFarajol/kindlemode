@@ -1,4 +1,4 @@
-from kindlemode.state import PersistentEffects
+from papertint.state import PersistentEffects
 
 
 def test_mark_and_clear(tmp_path):

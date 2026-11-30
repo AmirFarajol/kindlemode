@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "KindleMode",
-    "slug": "kindlemode",
+    "name": "PaperTint",
+    "slug": "papertint",
     "version": "0.1.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
@@ -12,7 +12,7 @@
       "backgroundColor": "#F7F4EC"
     },
     "ios": {
-      "bundleIdentifier": "io.github.amirfarajol.kindlemode",
+      "bundleIdentifier": "io.github.amirfarajol.papertint",
       "buildNumber": "1",
       "supportsTablet": true,
       "config": { "usesNonExemptEncryption": false },
