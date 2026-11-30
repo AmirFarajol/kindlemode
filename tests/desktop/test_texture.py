@@ -32,15 +32,12 @@ def grain(qapp, monkeypatch):
     return texture.PaperTexture()
 
 
-def test_layer_follows_amount_and_switch(grain):
+def test_layer_follows_amount(grain):
     assert not grain.visible()
     grain.set_amount(0.5)
     assert grain.visible()
     w = next(iter(grain._windows.values()))
     assert w.opacity == pytest.approx(0.5 * texture.MAX_OPACITY)
-    grain.set_enabled(False)
-    assert not grain.visible()
-    grain.set_enabled(True)
     grain.set_amount(0)
     assert not grain.visible()
     grain.set_amount(1)
@@ -71,3 +68,9 @@ def test_fibres_are_drawn_into_the_tile(qapp):
     # Fibres add strong strokes: some pixels must be far more opaque than plain speckle.
     alphas = [img.pixelColor(x, y).alpha() for y in range(64) for x in range(64)]
     assert max(alphas) > 200
+
+
+def test_grain_belongs_to_eink_only():
+    by_id = {f.id: f for f in FILTERS}
+    assert by_id["eink"].texture == 1.0
+    assert by_id["paper"].texture == 0 and by_id["night"].texture == 0

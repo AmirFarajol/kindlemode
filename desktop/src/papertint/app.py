@@ -66,7 +66,6 @@ class TrayApp:
         self.controller = ScreenController(backend, filters)
         self.controller.failed.connect(self._on_failed)
         self.texture = PaperTexture()
-        self.texture.set_enabled(self.settings.value("texture", True, type=bool))
         self.controller.shown.connect(lambda f: self.texture.set_amount(f.texture))
         self.schedule = self._load_schedule()
         self.auto = False
@@ -137,13 +136,6 @@ class TrayApp:
             self.strength_actions[value] = self._radio(
                 strength_menu, self.strength_group, label, lambda _=False, v=value: self.set_strength(v)
             )
-
-        self.texture_action = QAction("Paper texture", m, checkable=True)
-        self.texture_action.setToolTip("A fine, matte paper grain over the screen. Hidden from screenshots.")
-        self.texture_action.setChecked(self.texture.enabled)
-        self.texture_action.setVisible(self.texture.supported)
-        self.texture_action.toggled.connect(self.set_texture)
-        m.addAction(self.texture_action)
 
         m.addSeparator()
         self.break_action = QAction("20-20-20 eye-break reminders", m, checkable=True)
@@ -411,10 +403,6 @@ class TrayApp:
                 QSystemTrayIcon.MessageIcon.Information,
                 10_000,
             )
-
-    def set_texture(self, on: bool) -> None:
-        self.texture.set_enabled(on)
-        self.settings.setValue("texture", on)
 
     # Modes from earlier versions and the mode that replaces each one.
     OLD_MODES = {"sepia": "paper", "evening": "night", "candle": "night", "eink-warm": "eink"}

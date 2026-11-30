@@ -52,7 +52,7 @@ It needs no permissions, never reads your screen, has no network access, and col
   | **Night** | A dark room before sleep: very warm and dim | 64% |
 
 - **Printed-looking text:** every mode darkens mid-tones slightly ("ink weight"), so thin screen fonts look like ink on paper instead of faint grey.
-- **Paper texture (Mac):** a very faint paper grain with fibres over the whole screen, strongest in E-ink, plus soft page lighting in the smooth modes. It ignores clicks and is hidden from screenshots.
+- **E-ink paper grain (Mac):** E-ink includes a very faint paper grain with fibres and soft page lighting, so the screen looks like a page. It's part of E-ink, not another setting; Paper and Night stay smooth. It ignores clicks and is hidden from screenshots.
 
 - **Strength control** from 25% to 100%.
 - **Smooth fades** between filters, with no sudden flashes.
@@ -69,8 +69,8 @@ More in [docs/eye-comfort.md](docs/eye-comfort.md).
 
 | Platform | Requirement | Whole-screen filters | E-ink grayscale | Status |
 |---|---|---|---|---|
-| Mac, Apple Silicon | macOS 14+ | ✓ | ✓ (system colour filter) + paper texture | Tested on real hardware |
-| Mac, Intel | macOS 14+ | ✓ | ✓ (system colour filter) + paper texture | Universal build; not yet tested on Intel |
+| Mac, Apple Silicon | macOS 14+ | ✓ | ✓ (system colour filter) + paper grain | Tested on real hardware |
+| Mac, Intel | macOS 14+ | ✓ | ✓ (system colour filter) + paper grain | Universal build; not yet tested on Intel |
 | Windows 10 / 11 | x64 | ✓ | ✓ | Preview: tested in CI only |
 | Linux, X11 | x86_64 | ✓ | Tint only | Preview: tested in CI on a virtual display |
 | Linux, Wayland | — | ✗ | ✗ | Not supported. Wayland doesn't let apps change screen colours. |
@@ -88,7 +88,6 @@ Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linu
 | **Paper / E-ink / Night** | Turns that mode on across the whole screen. Hover over one to see what it's for. |
 | **E-ink warm light** | Active while E-ink is on. **Automatic** (the default: cool by day, warming gradually over the two hours before your Night time), or Off, Low, Medium or High. |
 | **Strength** | Light (25%), Medium (50%), Strong (75%) or Full (100%). |
-| **Paper texture** | Mac only. Turns the paper grain on or off. |
 | **20-20-20 eye-break reminders** | Every 20 minutes, a notification reminds you to look about 6 m (20 ft) away for 20 seconds. |
 | **Open at login** | Starts PaperTint every time you log in. Untick to stop. |
 | **About PaperTint** | Version and which screen system is in use. |

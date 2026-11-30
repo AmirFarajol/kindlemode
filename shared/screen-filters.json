@@ -10,13 +10,12 @@
       "whitePoint": "#FFF4E2",
       "blackPoint": "#1C1A17",
       "grayscale": false,
-      "texture": 0.35,
       "inkWeight": 1.12
     },
     {
       "id": "eink",
       "name": "E-ink",
-      "description": "A complete e-reader page for reading: matte grey paper, no colour, solid ink, and a front light that turns warm in the evening.",
+      "description": "A complete e-reader page for reading: matte grey paper with a real paper grain, no colour, solid ink, and a front light that turns warm in the evening.",
       "whitePoint": "#E6E3DA",
       "blackPoint": "#191817",
       "grayscale": true,
@@ -34,7 +33,6 @@
       "whitePoint": "#CD925C",
       "blackPoint": "#170E07",
       "grayscale": false,
-      "texture": 0.35,
       "inkWeight": 1.05
     }
   ]

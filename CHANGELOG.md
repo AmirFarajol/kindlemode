@@ -11,7 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - **E-ink warm light:** E-ink gets an adjustable front-light warmth (Off, Low, Medium, High) and an **Automatic** setting, on by default: cool by day, warming gradually over the two hours before Night, amber at night.
 - **Ink weight** in every mode: slightly darker mid-tones, so thin screen text looks printed.
-- **Paper texture (Mac):** a very faint, matte paper grain over the whole screen, strongest in E-ink. Click-through, on every Space and full-screen app, hidden from screenshots, and can be switched off in the menu. Includes faint paper fibres and, in the smooth modes, soft page lighting.
+- **E-ink paper grain (Mac):** E-ink now includes a very faint, matte paper grain with fibres and soft page lighting over the whole screen, so it looks like an e-reader page rather than a grey screen. It is part of E-ink, not a separate setting. Click-through, on every Space and full-screen app, hidden from screenshots. Paper and Night stay smooth.
 
 ### Changed
 - **Three simple modes instead of five:** Paper, E-ink and Night. Sepia becomes Paper, and Evening and Candlelight become Night; saved settings carry over. Automatic is now Paper by day and Night from 21:00.

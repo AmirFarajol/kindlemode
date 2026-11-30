@@ -1,8 +1,8 @@
 """Paper grain: a transparent, click-through layer over every screen.
 
-Colour filters alone can't make glass look like paper. Real paper and e-ink have a fine,
-matte grain and a soft, cloudy unevenness, so we draw a very faint tile of both on top of
-everything. The layer ignores the mouse and keyboard, never takes focus, follows the user
+Part of the E-ink mode, not a separate setting: colour filters alone can't make glass look
+like an e-reader page. Real paper and e-ink have a fine, matte grain and a soft, cloudy
+unevenness, so E-ink draws a very faint tile of both on top of everything. The layer ignores the mouse and keyboard, never takes focus, follows the user
 across Spaces and full-screen apps, and is left out of screenshots and screen recordings.
 
 macOS only for now: it's the only platform it has been tested on. On Windows a stray
@@ -198,7 +198,6 @@ class PaperTexture(QObject):
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
-        self.enabled = True
         self.amount = 0.0
         self._windows: dict[QScreen, GrainWindow] = {}
         self._tile: QPixmap | None = None
@@ -207,10 +206,6 @@ class PaperTexture(QObject):
             app = QGuiApplication.instance()
             app.screenAdded.connect(lambda *_: self._sync())
             app.screenRemoved.connect(self._screen_removed)
-
-    def set_enabled(self, on: bool) -> None:
-        self.enabled = on
-        self._sync()
 
     def set_amount(self, amount: float) -> None:
         amount = max(0.0, min(1.0, amount))
@@ -234,7 +229,7 @@ class PaperTexture(QObject):
             w.deleteLater()
 
     def _sync(self) -> None:
-        if not (self.supported and self.enabled and self.amount > 0):
+        if not (self.supported and self.amount > 0):
             for w in self._windows.values():
                 w.hide()
             return
