@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "KindleMode whole-screen filters",
+  "title": "PaperTint whole-screen filters",
   "type": "object",
   "required": ["version", "default", "filters"],
   "additionalProperties": false,

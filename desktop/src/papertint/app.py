@@ -1,4 +1,4 @@
-"""KindleMode menu-bar / system-tray app."""
+"""PaperTint menu-bar / system-tray app."""
 
 from __future__ import annotations
 
@@ -10,14 +10,14 @@ from PySide6.QtCore import QLockFile, QPointF, QSettings, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
-from kindlemode import __version__
-from kindlemode.autostart import Autostart
-from kindlemode.backends import get_backend
-from kindlemode.backends.base import ScreenBackend
-from kindlemode.controller import ScreenController
-from kindlemode.filters import blue_reduction, load_filters
-from kindlemode.schedule import EVENING_CHOICES, MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm
-from kindlemode.state import state_dir
+from papertint import __version__
+from papertint.autostart import Autostart
+from papertint.backends import get_backend
+from papertint.backends.base import ScreenBackend
+from papertint.controller import ScreenController
+from papertint.filters import blue_reduction, load_filters
+from papertint.schedule import EVENING_CHOICES, MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm
+from papertint.state import state_dir
 
 SCHEDULE_CHECK_MS = 60_000
 STRENGTHS = [(0.25, "Light (25%)"), (0.5, "Medium (50%)"), (0.75, "Strong (75%)"), (1.0, "Full (100%)")]
@@ -69,7 +69,7 @@ class TrayApp:
         self._resume_auto = False
 
         self.tray = QSystemTrayIcon(tray_icon())
-        self.tray.setToolTip("KindleMode")
+        self.tray.setToolTip("PaperTint")
         self.menu = QMenu()
         self._build_menu()
         self.tray.setContextMenu(self.menu)
@@ -93,7 +93,7 @@ class TrayApp:
     # --- menu -------------------------------------------------------------
     def _build_menu(self) -> None:
         m = self.menu
-        status = m.addAction("KindleMode")
+        status = m.addAction("PaperTint")
         status.setEnabled(False)
         self.status_action = status
         m.addSeparator()
@@ -138,8 +138,8 @@ class TrayApp:
         self.login_action.triggered.connect(self.set_open_at_login)
         m.addAction(self.login_action)
         m.addSeparator()
-        m.addAction("About KindleMode", self.about)
-        m.addAction("Quit KindleMode", self.app.quit)
+        m.addAction("About PaperTint", self.about)
+        m.addAction("Quit PaperTint", self.app.quit)
 
     def _build_schedule_menu(self, menu: QMenu) -> None:
         self.schedule_summary = menu.addAction("")
@@ -251,7 +251,7 @@ class TrayApp:
         try:
             self.autostart.enable() if on else self.autostart.disable()
         except OSError as exc:
-            QMessageBox.warning(None, "KindleMode", f"Couldn't change Open at login.\n\n{exc}")
+            QMessageBox.warning(None, "PaperTint", f"Couldn't change Open at login.\n\n{exc}")
         self.login_action.setChecked(self.autostart.is_enabled())
 
     def set_breaks(self, on: bool) -> None:
@@ -277,8 +277,8 @@ class TrayApp:
             QMessageBox.Icon.Information,
             "Experimental grayscale",
             "E-ink mode makes your whole screen grey using a macOS feature that Apple doesn't document.\n\n"
-            "KindleMode turns it off when you quit or choose another mode. If KindleMode is force-quit, "
-            "the screen can stay grey until you open KindleMode again — it fixes it on launch.",
+            "PaperTint turns it off when you quit or choose another mode. If PaperTint is force-quit, "
+            "the screen can stay grey until you open PaperTint again — it fixes it on launch.",
         )
         box.addButton("Turn on E-ink", QMessageBox.ButtonRole.AcceptRole)
         cancel = box.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
@@ -296,8 +296,8 @@ class TrayApp:
         name = self.controller.filters[fid].name if fid else "Off"
         if self.auto:
             name += " (automatic)"
-        self.status_action.setText(f"KindleMode — {name}")
-        self.tray.setToolTip(f"KindleMode — {name}")
+        self.status_action.setText(f"PaperTint — {name}")
+        self.tray.setToolTip(f"PaperTint — {name}")
         self.auto_action.setChecked(self.auto)
         self.schedule_summary.setText(self.schedule.describe())
         for key, actions in self.time_actions.items():
@@ -309,13 +309,13 @@ class TrayApp:
         self.controller.turn_off_now()
         self.settings.setValue("filter", "off")
         self._sync_checks()
-        QMessageBox.warning(None, "KindleMode", f"Couldn't change the screen colours.\n\n{message}")
+        QMessageBox.warning(None, "PaperTint", f"Couldn't change the screen colours.\n\n{message}")
 
     def about(self) -> None:
         QMessageBox.about(
             None,
-            "About KindleMode",
-            f"KindleMode {__version__}\n\nA calmer, paper-like screen.\n"
+            "About PaperTint",
+            f"PaperTint {__version__}\n\nA calmer, paper-like screen.\n"
             f"Colour backend: {self.backend.name}\n\nOpen source under the MIT licence.",
         )
 
@@ -342,7 +342,7 @@ class TrayApp:
         if first_run:
             where = "menu bar" if sys.platform == "darwin" else "system tray"
             self.tray.showMessage(
-                "KindleMode is on",
+                "PaperTint is on",
                 f"Your screen now uses the {self.controller.filters[self.default_id].name} filter. "
                 f"Click the book icon in the {where} to change it or turn it off.",
                 QSystemTrayIcon.MessageIcon.Information,
@@ -370,34 +370,34 @@ def run_cli(args: argparse.Namespace) -> int | None:
 
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv if argv is None else argv
-    parser = argparse.ArgumentParser(prog="kindlemode", description="A calmer, paper-like screen.")
+    parser = argparse.ArgumentParser(prog="papertint", description="A calmer, paper-like screen.")
     parser.add_argument("--reset", action="store_true", help="return the screen to normal colours and exit")
     parser.add_argument("--list", action="store_true", help="list the filters and exit")
-    parser.add_argument("--version", action="version", version=f"KindleMode {__version__}")
+    parser.add_argument("--version", action="version", version=f"PaperTint {__version__}")
     args, _ = parser.parse_known_args(argv[1:])  # ignore -psn_… args macOS may add
     result = run_cli(args)
     if result is not None:
         return result
 
     app = QApplication(argv)
-    app.setApplicationName("KindleMode")
+    app.setApplicationName("PaperTint")
     app.setApplicationVersion(__version__)
     app.setQuitOnLastWindowClosed(False)
 
     state_dir().mkdir(parents=True, exist_ok=True)
-    lock = QLockFile(str(state_dir() / "kindlemode.lock"))
+    lock = QLockFile(str(state_dir() / "papertint.lock"))
     if not lock.tryLock(100):
-        QMessageBox.information(None, "KindleMode", "KindleMode is already running. Look for the book icon.")
+        QMessageBox.information(None, "PaperTint", "PaperTint is already running. Look for the book icon.")
         return 0
 
     backend = get_backend()
     if not backend.available:
-        QMessageBox.warning(None, "KindleMode", getattr(backend, "reason", "Not supported on this system."))
+        QMessageBox.warning(None, "PaperTint", getattr(backend, "reason", "Not supported on this system."))
         return 1
     backend.recover()  # undo anything a previous crash left behind
 
     if not QSystemTrayIcon.isSystemTrayAvailable():
-        QMessageBox.warning(None, "KindleMode", "KindleMode needs a menu bar or system tray, and none was found.")
+        QMessageBox.warning(None, "PaperTint", "PaperTint needs a menu bar or system tray, and none was found.")
         return 1
 
     tray = TrayApp(app, backend)

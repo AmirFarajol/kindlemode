@@ -1,11 +1,11 @@
-# Developing KindleMode
+# Developing PaperTint
 
 ## Repository layout
 
 ```text
 iphone/      Expo (React Native + TypeScript) app
 desktop/     Python + PySide6 menu-bar/tray app for macOS, Windows and Linux
-             (src/kindlemode/backends/: one screen-colour backend per OS)
+             (src/papertint/backends/: one screen-colour backend per OS)
 shared/      Screen filters (desktop), reading presets (iPhone), design tokens
 tests/       Desktop and shared tests (pytest). iPhone tests live next to the code (iphone/src/*.test.ts)
 scripts/     Build, verify, icon, screenshot and Homebrew scripts
@@ -29,11 +29,11 @@ cd desktop
 python3 -m venv .venv
 .venv/bin/pip install --require-hashes -r requirements-dev.lock   # Windows: .venv\Scripts\pip
 .venv/bin/pip install --no-deps -e .
-.venv/bin/python -m kindlemode            # run (menu bar / tray)
-.venv/bin/python -m kindlemode --list     # list filters
-.venv/bin/python -m kindlemode --reset    # put screen colours back to normal
+.venv/bin/python -m papertint            # run (menu bar / tray)
+.venv/bin/python -m papertint --list     # list filters
+.venv/bin/python -m papertint --reset    # put screen colours back to normal
 QT_QPA_PLATFORM=offscreen .venv/bin/pytest   # tests; never touch the real screen
-KINDLEMODE_SCREEN_TESTS=1 .venv/bin/pytest ../tests/desktop/test_platform_integration.py   # briefly changes the real screen
+PAPERTINT_SCREEN_TESTS=1 .venv/bin/pytest ../tests/desktop/test_platform_integration.py   # briefly changes the real screen
 ```
 
 Linux needs `libX11` and `libXrandr` and an X11 session.
@@ -54,12 +54,12 @@ Effects that can outlive the process are recorded in `persistent-effects.json` i
 ## Building
 
 ```bash
-scripts/build_mac.sh          # macOS: dist/KindleMode.app, .dmg, .zip, SHA256SUMS.txt
+scripts/build_mac.sh          # macOS: dist/PaperTint.app, .dmg, .zip, SHA256SUMS.txt
 scripts/verify_mac_build.sh   # checksums, DMG contents, signature, bundled-binary smoke test
 python scripts/build_desktop.py   # Windows (.zip) or Linux (.tar.gz), run on that OS
 ```
 
-The default build is **universal** (Apple Silicon + Intel). For a smaller single-architecture build: `KINDLEMODE_ARCH=arm64 scripts/build_mac.sh`.
+The default build is **universal** (Apple Silicon + Intel). For a smaller single-architecture build: `PAPERTINT_ARCH=arm64 scripts/build_mac.sh`.
 
 ## iPhone app
 

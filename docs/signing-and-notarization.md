@@ -7,7 +7,7 @@ macOS Gatekeeper blocks apps downloaded from the internet unless they are:
 1. **Signed** with a *Developer ID Application* certificate issued by Apple, and
 2. **Notarised** — uploaded to Apple, automatically scanned for malware, and "stapled" with a ticket.
 
-Without both, users see *"Apple could not verify 'KindleMode' is free of malware"* and must override it in System Settings. That is acceptable for developers, not for ordinary users.
+Without both, users see *"Apple could not verify 'PaperTint' is free of malware"* and must override it in System Settings. That is acceptable for developers, not for ordinary users.
 
 **Ad-hoc signing is not a substitute.** PyInstaller applies an ad-hoc signature to every build so the app can run on the machine that built it; Gatekeeper treats it as unsigned. `scripts/verify_mac_build.sh` reports such builds as *UNSIGNED development build*.
 
@@ -25,14 +25,14 @@ The same membership covers TestFlight and the App Store for the iPhone app.
 
 ```bash
 security find-identity -v -p codesigning   # find "Developer ID Application: NAME (TEAMID)"
-KINDLEMODE_SIGN_IDENTITY="Developer ID Application: NAME (TEAMID)" scripts/build_mac.sh
-xcrun notarytool submit dist/KindleMode-*.dmg --key AuthKey_XXXX.p8 --key-id XXXX --issuer YYYY --wait
-xcrun stapler staple dist/KindleMode-*.dmg
+PAPERTINT_SIGN_IDENTITY="Developer ID Application: NAME (TEAMID)" scripts/build_mac.sh
+xcrun notarytool submit dist/PaperTint-*.dmg --key AuthKey_XXXX.p8 --key-id XXXX --issuer YYYY --wait
+xcrun stapler staple dist/PaperTint-*.dmg
 REQUIRE_DEVELOPER_ID=1 scripts/verify_mac_build.sh
-spctl --assess --type open --context context:primary-signature -v dist/KindleMode-*.dmg
+spctl --assess --type open --context context:primary-signature -v dist/PaperTint-*.dmg
 ```
 
-PyInstaller signs with the hardened runtime. If notarisation reports missing entitlements, add an entitlements file to `desktop/kindlemode.spec` (`entitlements_file=`) with only the specific entitlement Apple asks for.
+PyInstaller signs with the hardened runtime. If notarisation reports missing entitlements, add an entitlements file to `desktop/papertint.spec` (`entitlements_file=`) with only the specific entitlement Apple asks for.
 
 ## Signing in GitHub Actions
 
@@ -54,11 +54,11 @@ The certificate is imported into a temporary keychain that is discarded with the
 
 ## Until signing is set up
 
-Unsigned builds from CI are labelled `KindleMode-macOS-unsigned` and kept for 7 days for testing only. Don't distribute them as releases.
+Unsigned builds from CI are labelled `PaperTint-macOS-unsigned` and kept for 7 days for testing only. Don't distribute them as releases.
 
 ## Private API and notarisation
 
-E-ink mode on macOS calls `CGDisplayForceToGray`, which Apple doesn't document. Notarisation scans for malware and code-signing problems. It doesn't review API use, so this doesn't block a Developer ID release. It **would** block the Mac App Store, which is why the Mac app is distributed as a DMG and through Homebrew. Apple could change or remove the function in any macOS update. KindleMode checks it exists before offering E-ink, and the colour tints don't depend on it.
+E-ink mode on macOS calls `CGDisplayForceToGray`, which Apple doesn't document. Notarisation scans for malware and code-signing problems. It doesn't review API use, so this doesn't block a Developer ID release. It **would** block the Mac App Store, which is why the Mac app is distributed as a DMG and through Homebrew. Apple could change or remove the function in any macOS update. PaperTint checks it exists before offering E-ink, and the colour tints don't depend on it.
 
 ## Windows and Linux
 

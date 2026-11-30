@@ -1,7 +1,7 @@
 """Remember screen changes that would outlive the app, so they can be undone after a crash.
 
-macOS grayscale and X11 gamma stay on if KindleMode is killed. Before turning one on we write
-a small marker file; on the next launch (or `kindlemode --reset`) we see it and reset the screen.
+macOS grayscale and X11 gamma stay on if PaperTint is killed. Before turning one on we write
+a small marker file; on the next launch (or `papertint --reset`) we see it and reset the screen.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ def state_dir() -> Path:
         base = Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming"))
     else:
         base = Path(os.environ.get("XDG_STATE_HOME", Path.home() / ".local" / "state"))
-    return base / "KindleMode"
+    return base / "PaperTint"
 
 
 class PersistentEffects:

@@ -2,8 +2,8 @@ from datetime import datetime
 
 import pytest
 
-from kindlemode.filters import load_filters
-from kindlemode.schedule import EVENING_CHOICES, MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm, parse_hhmm
+from papertint.filters import load_filters
+from papertint.schedule import EVENING_CHOICES, MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm, parse_hhmm
 
 FILTER_IDS = {f.id for f in load_filters()[0]}
 

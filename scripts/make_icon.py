@@ -1,7 +1,7 @@
-"""Draw the KindleMode icon (an open page on warm paper) and write PNG + .icns.
+"""Draw the PaperTint icon (an open page on warm paper) and write PNG + .icns.
 
 Usage: desktop/.venv/bin/python scripts/make_icon.py
-Outputs: assets/icon/kindlemode-1024.png, KindleMode.icns (macOS), KindleMode.ico (Windows), iphone/assets/icon.png
+Outputs: assets/icon/papertint-1024.png, PaperTint.icns (macOS), PaperTint.ico (Windows), iphone/assets/icon.png
 """
 
 from __future__ import annotations
@@ -64,18 +64,18 @@ def draw(size: int, full_bleed: bool = False) -> QImage:
 def main() -> int:
     QGuiApplication(sys.argv)
     OUT.mkdir(parents=True, exist_ok=True)
-    draw(1024).save(str(OUT / "kindlemode-1024.png"))
+    draw(1024).save(str(OUT / "papertint-1024.png"))
     draw(1024, full_bleed=True).save(str(ROOT / "iphone" / "assets" / "icon.png"))
-    draw(256).save(str(OUT / "KindleMode.ico"))  # Windows
+    draw(256).save(str(OUT / "PaperTint.ico"))  # Windows
 
     if shutil.which("iconutil"):
         with tempfile.TemporaryDirectory() as tmp:
-            iconset = Path(tmp) / "KindleMode.iconset"
+            iconset = Path(tmp) / "PaperTint.iconset"
             iconset.mkdir()
             for base in (16, 32, 128, 256, 512):
                 draw(base).save(str(iconset / f"icon_{base}x{base}.png"))
                 draw(base * 2).save(str(iconset / f"icon_{base}x{base}@2x.png"))
-            subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(OUT / "KindleMode.icns")], check=True)
+            subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(OUT / "PaperTint.icns")], check=True)
     print("Icons written to", OUT)
     return 0
 

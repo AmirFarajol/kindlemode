@@ -4,7 +4,7 @@
   exits for any reason, so it can't get stuck.
 - Grayscale: CGDisplayForceToGray is undocumented and STAYS ON after the process exits.
   We record it in PersistentEffects before enabling, and turn it off on quit, on the next
-  launch, and with `kindlemode --reset`.
+  launch, and with `papertint --reset`.
 """
 
 from __future__ import annotations
@@ -12,9 +12,9 @@ from __future__ import annotations
 import ctypes
 import ctypes.util
 
-from kindlemode.backends.base import ScreenBackend
-from kindlemode.filters import Filter, gamma_ramps
-from kindlemode.state import PersistentEffects
+from papertint.backends.base import ScreenBackend
+from papertint.filters import Filter, gamma_ramps
+from papertint.state import PersistentEffects
 
 CG_PATH = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics"
 GRAYSCALE = "macos-grayscale"

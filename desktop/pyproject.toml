@@ -3,7 +3,7 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kindlemode"
+name = "papertint"
 version = "0.1.0"
 description = "A calmer, paper-like screen for macOS, Windows and Linux."
 readme = "README.md"
@@ -15,7 +15,7 @@ dependencies = ["PySide6-Essentials>=6.8,<7"]
 dev = ["pytest>=8", "pytest-qt>=4.4", "jsonschema>=4.23", "pyinstaller>=6.11", "pip-audit>=2.7"]
 
 [project.gui-scripts]
-kindlemode = "kindlemode.app:main"
+papertint = "papertint.app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

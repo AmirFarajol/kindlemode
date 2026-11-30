@@ -2,7 +2,7 @@
 
 import pytest
 
-from kindlemode.filters import (
+from papertint.filters import (
     NEUTRAL,
     blue_reduction,
     color_matrix,

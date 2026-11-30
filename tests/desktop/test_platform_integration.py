@@ -1,22 +1,22 @@
 """Real OS integration tests. They change the screen briefly, so they only run in CI
-(or when KINDLEMODE_SCREEN_TESTS=1), never during a normal local test run."""
+(or when PAPERTINT_SCREEN_TESTS=1), never during a normal local test run."""
 
 import os
 import sys
 
 import pytest
 
-from kindlemode.filters import load_filters
+from papertint.filters import load_filters
 
 FILTERS = {f.id: f for f in load_filters()[0]}
-enabled = os.environ.get("KINDLEMODE_SCREEN_TESTS") == "1"
-pytestmark = pytest.mark.skipif(not enabled, reason="set KINDLEMODE_SCREEN_TESTS=1 to touch the real screen")
+enabled = os.environ.get("PAPERTINT_SCREEN_TESTS") == "1"
+pytestmark = pytest.mark.skipif(not enabled, reason="set PAPERTINT_SCREEN_TESTS=1 to touch the real screen")
 
 
 @pytest.mark.skipif(not sys.platform.startswith("linux"), reason="Linux only")
 def test_x11_gamma_apply_and_restore(tmp_path):
-    from kindlemode.backends.x11 import X11Backend
-    from kindlemode.state import PersistentEffects
+    from papertint.backends.x11 import X11Backend
+    from papertint.state import PersistentEffects
 
     b = X11Backend(PersistentEffects(tmp_path / "fx.json"))
     crtcs = [c for c in b.crtcs() if b.xr.XRRGetCrtcGammaSize(b.dpy, c) >= 2]
@@ -34,7 +34,7 @@ def test_x11_gamma_apply_and_restore(tmp_path):
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows only")
 def test_windows_magnification_apply_and_reset():
-    from kindlemode.backends.windows import WindowsBackend
+    from papertint.backends.windows import WindowsBackend
 
     b = WindowsBackend()
     try:
@@ -46,8 +46,8 @@ def test_windows_magnification_apply_and_reset():
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="macOS only")
 def test_macos_apply_and_reset(tmp_path):
-    from kindlemode.backends.macos import MacBackend
-    from kindlemode.state import PersistentEffects
+    from papertint.backends.macos import MacBackend
+    from papertint.state import PersistentEffects
 
     b = MacBackend(PersistentEffects(tmp_path / "fx.json"))
     b.apply(FILTERS["paper"])

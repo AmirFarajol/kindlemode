@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "KindleMode reading presets",
+  "title": "PaperTint reading presets",
   "type": "object",
   "required": ["version", "default", "presets"],
   "additionalProperties": false,

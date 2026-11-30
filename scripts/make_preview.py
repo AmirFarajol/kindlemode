@@ -1,6 +1,6 @@
 """Render assets/screenshots/filters-preview.png: one sample screen shown through each filter.
 
-Screenshots can't capture KindleMode's real effect (it changes the display's colour output,
+Screenshots can't capture PaperTint's real effect (it changes the display's colour output,
 after screenshots are taken), so this applies the same maths to a sample image instead.
 """
 
@@ -12,7 +12,7 @@ from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
-from kindlemode.filters import LUMA, NEUTRAL, load_filters  # noqa: E402
+from papertint.filters import LUMA, NEUTRAL, load_filters  # noqa: E402
 
 W, H, PAD = 360, 240, 16
 

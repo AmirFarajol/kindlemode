@@ -1,7 +1,7 @@
 import pytest
 
-from kindlemode.controller import FADE_STEPS, ScreenController
-from kindlemode.filters import load_filters
+from papertint.controller import FADE_STEPS, ScreenController
+from papertint.filters import load_filters
 
 FILTERS, DEFAULT = load_filters()
 

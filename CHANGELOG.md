@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to KindleMode are recorded here.
+All notable changes to PaperTint are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
@@ -8,6 +8,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [0.1.0] - Unreleased
 
 First prototype.
+
+### Changed
+- Renamed from KindleMode to **PaperTint**, to avoid using Amazon's "Kindle" trademark. The repository moved to `AmirFarajol/papertint` (old links redirect).
 
 ### Added
 - Desktop app for macOS, Windows and Linux (X11): whole-screen Paper, Sepia, E-ink, Evening and Candlelight filters from the menu bar or system tray, with adjustable strength and smooth fades.

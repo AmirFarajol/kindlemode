@@ -2,9 +2,9 @@ import plistlib
 
 import pytest
 
-from kindlemode.autostart import LABEL, RUN_VALUE, Autostart, desktop_exec, windows_command
+from papertint.autostart import LABEL, RUN_VALUE, Autostart, desktop_exec, windows_command
 
-APP = "/Applications/KindleMode.app/Contents/MacOS/KindleMode"
+APP = "/Applications/PaperTint.app/Contents/MacOS/PaperTint"
 
 
 def test_macos_launch_agent_round_trip(tmp_path):
@@ -20,7 +20,7 @@ def test_macos_launch_agent_round_trip(tmp_path):
 
 
 def test_macos_plist_escapes_odd_paths(tmp_path):
-    weird = "/Users/a&b/<x>/Kindle Mode.app/Contents/MacOS/KindleMode"
+    weird = "/Users/a&b/<x>/Paper Tint.app/Contents/MacOS/PaperTint"
     a = Autostart("darwin", tmp_path, [weird])
     a.enable()
     assert plistlib.loads(a.path.read_bytes())["ProgramArguments"] == [weird]
@@ -28,11 +28,11 @@ def test_macos_plist_escapes_odd_paths(tmp_path):
 
 def test_linux_desktop_entry(tmp_path, monkeypatch):
     monkeypatch.delenv("XDG_CONFIG_HOME", raising=False)
-    a = Autostart("linux", tmp_path, ["/opt/Kindle Mode/KindleMode"])
+    a = Autostart("linux", tmp_path, ["/opt/Paper Tint/PaperTint"])
     a.enable()
     text = a.path.read_text()
-    assert a.path == tmp_path / ".config" / "autostart" / "kindlemode.desktop"
-    assert 'Exec="/opt/Kindle Mode/KindleMode"' in text
+    assert a.path == tmp_path / ".config" / "autostart" / "papertint.desktop"
+    assert 'Exec="/opt/Paper Tint/PaperTint"' in text
     assert "Terminal=false" in text
     a.disable()
     assert not a.path.exists()
@@ -40,14 +40,14 @@ def test_linux_desktop_entry(tmp_path, monkeypatch):
 
 def test_linux_respects_xdg_config_home(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
-    assert Autostart("linux", tmp_path, ["x"]).path == tmp_path / "cfg" / "autostart" / "kindlemode.desktop"
+    assert Autostart("linux", tmp_path, ["x"]).path == tmp_path / "cfg" / "autostart" / "papertint.desktop"
 
 
 @pytest.mark.parametrize(
     "args,expected",
     [
-        (["/usr/bin/kindlemode"], "/usr/bin/kindlemode"),
-        (["/p/python", "-m", "kindlemode"], "/p/python -m kindlemode"),
+        (["/usr/bin/papertint"], "/usr/bin/papertint"),
+        (["/p/python", "-m", "papertint"], "/p/python -m papertint"),
         (['/a b/$x"`\\'], '"/a b/\\$x\\"\\`\\\\"'),
         (["/a/100%"], "/a/100%%"),
     ],
@@ -97,10 +97,10 @@ class FakeWinreg:
 
 def test_windows_run_key_round_trip(tmp_path):
     reg = FakeWinreg()
-    a = Autostart("win32", tmp_path, [r"C:\Program Files\KindleMode\KindleMode.exe"], registry=reg)
+    a = Autostart("win32", tmp_path, [r"C:\Program Files\PaperTint\PaperTint.exe"], registry=reg)
     assert not a.is_enabled()
     a.enable()
-    assert reg.values[RUN_VALUE] == r'"C:\Program Files\KindleMode\KindleMode.exe"'
+    assert reg.values[RUN_VALUE] == r'"C:\Program Files\PaperTint\PaperTint.exe"'
     assert a.is_enabled()
     a.disable()
     a.disable()  # second disable is harmless
@@ -108,4 +108,4 @@ def test_windows_run_key_round_trip(tmp_path):
 
 
 def test_windows_command_quotes_spaces_only():
-    assert windows_command([r"C:\a\pythonw.exe", "-m", "kindlemode"]) == r"C:\a\pythonw.exe -m kindlemode"
+    assert windows_command([r"C:\a\pythonw.exe", "-m", "papertint"]) == r"C:\a\pythonw.exe -m papertint"
