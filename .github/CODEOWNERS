@@ -1,0 +1,4 @@
+# Changes to CI, release and packaging need maintainer review.
+/.github/   @AmirFarajol
+/scripts/   @AmirFarajol
+/packaging/ @AmirFarajol

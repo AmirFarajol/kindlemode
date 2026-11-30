@@ -1,0 +1,51 @@
+# --- Secrets & signing material: never commit ---
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.pem
+*.key
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.keychain
+*.keychain-db
+credentials.json
+google-services.json
+GoogleService-Info.plist
+.netrc
+
+# --- Build output ---
+/build/
+/dist/
+*.dmg
+*.spec.bak
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# --- Node / Expo ---
+node_modules/
+.expo/
+iphone/ios/
+iphone/android/
+iphone/dist/
+iphone/web-build/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- Editors / OS ---
+.DS_Store
+.idea/
+.vscode/
+*.swp
+.claude/settings.local.json

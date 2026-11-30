@@ -1,0 +1,21 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Security problem? Please report it privately instead — see SECURITY.md."
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options: [Mac (Apple Silicon), Mac (Intel), iPhone, iPad]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: KindleMode version, placeholder: "0.1.0" }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Steps to reproduce, what you expected and what you saw. }
+    validations: { required: true }
