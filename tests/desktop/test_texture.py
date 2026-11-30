@@ -64,3 +64,19 @@ def test_controller_reports_texture_and_clears_it_when_off(fake_backend, qtbot):
     assert seen[-1] == pytest.approx(1.0)
     c.set_filter(None, animate=False)
     assert seen[-1] == 0
+
+
+def test_no_page_lighting_on_posterised_modes(grain):
+    # With 16 tones a smooth edge fade would show as a hard ring, so E-ink turns it off.
+    grain.set_amount(1.0, page_light=False)
+    w = next(iter(grain._windows.values()))
+    assert w.page_light is False
+    grain.set_amount(1.0, page_light=True)
+    assert w.page_light is True
+
+
+def test_fibres_are_drawn_into_the_tile(qapp):
+    img = texture.grain_image(64)
+    # Fibres add strong strokes: some pixels must be far more opaque than plain speckle.
+    alphas = [img.pixelColor(x, y).alpha() for y in range(64) for x in range(64)]
+    assert max(alphas) > 200

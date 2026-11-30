@@ -14,17 +14,31 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.util
+import math
 import os
 import random
 import sys
 
-from PySide6.QtCore import QObject, QRect, Qt
-from PySide6.QtGui import QBrush, QGuiApplication, QImage, QPainter, QPixmap, QScreen
+from PySide6.QtCore import QObject, QPointF, QRect, Qt
+from PySide6.QtGui import (
+    QBrush,
+    QColor,
+    QGuiApplication,
+    QImage,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
+    QRadialGradient,
+    QScreen,
+)
 from PySide6.QtWidgets import QWidget
 
 TILE = 256
 MAX_OPACITY = 0.085  # at texture 1.0: visible up close, invisible from reading distance
-MOTTLE_CELLS = 8  # low-frequency cloudiness, like paper fibres
+MOTTLE_CELLS = 8  # low-frequency cloudiness, like uneven pulp
+FIBRES = 90  # short, faint curved strands, like the fibres in uncoated book paper
+PAGE_SHADE = 0.05  # at texture 1.0: edges this much darker than the middle, like a lit page
 
 
 def grain_values(size: int = TILE, seed: int = 7) -> list[float]:
@@ -58,8 +72,34 @@ def grain_image(size: int = TILE) -> QImage:
         a = round(abs(v) * 255)
         c = a if v > 0 else 0  # white × alpha, or black
         data[i * 4 : i * 4 + 4] = bytes((c, c, c, a))  # BGRA in memory
-    img = QImage(bytes(data), size, size, size * 4, QImage.Format.Format_ARGB32_Premultiplied)
-    return img.copy()  # own the pixels
+    img = QImage(bytes(data), size, size, size * 4, QImage.Format.Format_ARGB32_Premultiplied).copy()
+    _draw_fibres(img, size)
+    return img
+
+
+def _draw_fibres(img: QImage, size: int, seed: int = 11) -> None:
+    """Faint curved strands. Each is drawn at 9 offsets so it wraps and the tile stays seamless."""
+    rng = random.Random(seed)
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    for _ in range(FIBRES):
+        x, y = rng.uniform(0, size), rng.uniform(0, size)
+        angle = rng.uniform(0, math.pi)
+        length = rng.uniform(6, 22)
+        bend = rng.uniform(-4, 4)
+        dx, dy = math.cos(angle) * length, math.sin(angle) * length
+        light = rng.random() < 0.5
+        colour = QColor(255, 255, 255, rng.randint(60, 120)) if light else QColor(0, 0, 0, rng.randint(50, 100))
+        p.setPen(QPen(colour, rng.uniform(0.5, 1.0), Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        for ox in (-size, 0, size):
+            for oy in (-size, 0, size):
+                path = QPainterPath(QPointF(x + ox, y + oy))
+                path.quadTo(
+                    QPointF(x + ox + dx / 2 - dy / length * bend, y + oy + dy / 2 + dx / length * bend),
+                    QPointF(x + ox + dx, y + oy + dy),
+                )
+                p.drawPath(path)
+    p.end()
 
 
 class GrainWindow(QWidget):
@@ -79,15 +119,17 @@ class GrainWindow(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.tile = tile
         self.opacity = 0.0
+        self.page_light = True
         self.place(screen)
 
     def place(self, screen: QScreen) -> None:
         self.setScreen(screen)
         self.setGeometry(screen.geometry())
 
-    def set_opacity(self, opacity: float) -> None:
-        if abs(opacity - self.opacity) > 1e-4:
+    def set_opacity(self, opacity: float, page_light: bool = True) -> None:
+        if abs(opacity - self.opacity) > 1e-4 or page_light != self.page_light:
             self.opacity = opacity
+            self.page_light = page_light
             self.update()
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
@@ -97,6 +139,16 @@ class GrainWindow(QWidget):
         p.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
         p.setOpacity(self.opacity)
         p.fillRect(QRect(0, 0, self.width(), self.height()), QBrush(self.tile))
+        # Page lighting: a lit sheet of paper is a touch brighter in the middle than at the edges.
+        shade = self.opacity / MAX_OPACITY * PAGE_SHADE
+        if shade > 0 and self.page_light:
+            w, h = self.width(), self.height()
+            g = QRadialGradient(QPointF(w / 2, h / 2), math.hypot(w, h) / 2)
+            g.setColorAt(0.0, QColor(0, 0, 0, 0))
+            g.setColorAt(0.55, QColor(0, 0, 0, 0))
+            g.setColorAt(1.0, QColor(0, 0, 0, round(255 * shade)))
+            p.setOpacity(1.0)
+            p.fillRect(self.rect(), QBrush(g))
         p.end()
 
 
@@ -146,6 +198,7 @@ class PaperTexture(QObject):
         super().__init__(parent)
         self.enabled = True
         self.amount = 0.0
+        self.page_light = True
         self._windows: dict[QScreen, GrainWindow] = {}
         self._tile: QPixmap | None = None
         self._cocoa: _Cocoa | None = None
@@ -158,10 +211,12 @@ class PaperTexture(QObject):
         self.enabled = on
         self._sync()
 
-    def set_amount(self, amount: float) -> None:
+    def set_amount(self, amount: float, page_light: bool = True) -> None:
+        """page_light=False for posterised modes, where a smooth fade would show as a hard ring."""
         amount = max(0.0, min(1.0, amount))
-        if abs(amount - self.amount) > 1e-3:
+        if abs(amount - self.amount) > 1e-3 or page_light != self.page_light:
             self.amount = amount
+            self.page_light = page_light
             self._sync()
 
     def visible(self) -> bool:
@@ -192,7 +247,7 @@ class PaperTexture(QObject):
                 w = self._windows[screen] = GrainWindow(screen, self._tile)
             else:
                 w.place(screen)
-            w.set_opacity(self.amount * MAX_OPACITY)
+            w.set_opacity(self.amount * MAX_OPACITY, self.page_light)
             if not w.isVisible():
                 w.show()
                 self._float(w)

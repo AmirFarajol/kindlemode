@@ -23,6 +23,7 @@
           "blackPoint": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "What pure black becomes on screen (the ink). Defaults to #000000." },
           "grayscale": { "type": "boolean" },
           "levels": { "type": "integer", "minimum": 0, "maximum": 256, "description": "Tone levels per channel, like an e-ink panel's 16 greys. 0 or omitted = smooth." },
+          "inkWeight": { "type": "number", "minimum": 0.5, "maximum": 2, "description": "Mid-tone gamma. Above 1 darkens mid-tones so thin screen text looks printed. 1 or omitted = unchanged." },
           "texture": { "type": "number", "minimum": 0, "maximum": 1, "description": "How visible the paper grain is. 0 or omitted = none." }
         }
       }

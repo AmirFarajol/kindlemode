@@ -29,13 +29,23 @@ class Filter:
     black: tuple[float, float, float] = (0.0, 0.0, 0.0)  # what pure black becomes (the ink)
     levels: int = 0  # tone levels per channel, like an e-ink panel's 16 greys (0 = smooth)
     texture: float = 0.0  # how visible the paper grain is (0..1)
+    weight: float = 1.0  # ink weight: >1 darkens mid-tones so thin screen text looks printed
+
+    def ramp_point(self, x: float) -> float:
+        """Where input level x (0..1) lands between ink (0) and paper (1)."""
+        y = x ** self.weight if self.weight != 1.0 else x
+        if self.levels >= 2:  # posterise, like an e-ink panel's limited greys
+            n = self.levels - 1
+            y = round(y * n) / n
+        return y
 
     def at_strength(self, strength: float) -> "Filter":
         """Blend from no effect (0) to the full filter (1)."""
         s = min(1.0, max(0.0, strength))
         white = tuple(1.0 + (w - 1.0) * s for w in self.white)
         black = tuple(k * s for k in self.black)
-        return replace(self, white=white, black=black, texture=self.texture * s)
+        weight = 1.0 + (self.weight - 1.0) * s
+        return replace(self, white=white, black=black, texture=self.texture * s, weight=weight)
 
 
 NEUTRAL = Filter("off", "Off", "Normal screen colours.", (1.0, 1.0, 1.0), False)
@@ -69,6 +79,7 @@ def load_filters(path: Path | None = None) -> tuple[list[Filter], str]:
             hex_to_rgb(f.get("blackPoint", "#000000")),
             int(f.get("levels", 0)),
             float(f.get("texture", 0.0)),
+            float(f.get("inkWeight", 1.0)),
         )
         for f in data["filters"]
     ]
@@ -81,10 +92,7 @@ def gamma_ramps(f: Filter, size: int = 256) -> tuple[list[float], list[float], l
     """Per-channel lookup tables (0..1) for gamma-table APIs (macOS, X11)."""
     if size < 2:
         raise ValueError("ramp size must be at least 2")
-    steps = [i / (size - 1) for i in range(size)]
-    if f.levels >= 2:  # posterise, like an e-ink panel's limited greys
-        n = f.levels - 1
-        steps = [round(x * n) / n for x in steps]
+    steps = [f.ramp_point(i / (size - 1)) for i in range(size)]
     return tuple([k + x * (w - k) for x in steps] for w, k in zip(f.white, f.black))  # type: ignore[return-value]
 
 

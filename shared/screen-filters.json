@@ -10,7 +10,8 @@
       "whitePoint": "#FFF4E2",
       "blackPoint": "#1C1A17",
       "grayscale": false,
-      "texture": 0.35
+      "texture": 0.35,
+      "inkWeight": 1.12
     },
     {
       "id": "sepia",
@@ -19,7 +20,8 @@
       "whitePoint": "#F7E8CC",
       "blackPoint": "#4A3826",
       "grayscale": false,
-      "texture": 0.6
+      "texture": 0.6,
+      "inkWeight": 1.15
     },
     {
       "id": "eink",
@@ -29,7 +31,19 @@
       "blackPoint": "#191817",
       "grayscale": true,
       "levels": 16,
-      "texture": 1.0
+      "texture": 1.0,
+      "inkWeight": 1.3
+    },
+    {
+      "id": "eink-warm",
+      "name": "E-ink Warm",
+      "description": "E-ink with the warm front light on, like an e-reader in the evening: amber-grey paper, 16 tones, paper grain.",
+      "whitePoint": "#EBD3B0",
+      "blackPoint": "#1C1610",
+      "grayscale": true,
+      "levels": 16,
+      "texture": 1.0,
+      "inkWeight": 1.3
     },
     {
       "id": "evening",
@@ -38,7 +52,8 @@
       "whitePoint": "#EDC08F",
       "blackPoint": "#1E140C",
       "grayscale": false,
-      "texture": 0.35
+      "texture": 0.35,
+      "inkWeight": 1.12
     },
     {
       "id": "candle",
@@ -47,7 +62,8 @@
       "whitePoint": "#BF8350",
       "blackPoint": "#170E07",
       "grayscale": false,
-      "texture": 0.35
+      "texture": 0.35,
+      "inkWeight": 1.05
     }
   ]
 }

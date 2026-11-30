@@ -29,17 +29,19 @@ It needs no permissions, never reads your screen, has no network access, and col
 
 ## Main features
 
-- **Five eye-friendly filters:**
+- **Six eye-friendly reading modes:**
 
   | Filter | Use it for | Blue light removed |
   |---|---|---|
   | Paper | Daytime reading: warm book paper, soft black ink | 11% |
   | Sepia | Long sessions: cream pages, brown ink, like a Kindle sepia page | 20% |
   | E-ink | Like an e-reader: matte grey paper, 16 grey tones, paper grain | 15% + no colour |
+  | E-ink Warm | Like an e-reader with the warm front light on, for evenings | 31% + no colour |
   | Evening | After sunset: amber pages, dark-brown ink | 44% |
   | Candlelight | A dark room before sleep | 69% |
 
-- **Paper texture (Mac):** a very faint, matte paper grain over the whole screen, strongest in E-ink. It ignores clicks and is hidden from screenshots.
+- **Printed-looking text:** every mode darkens mid-tones slightly ("ink weight"), so thin screen fonts look like ink on paper instead of faint grey.
+- **Paper texture (Mac):** a very faint paper grain with fibres over the whole screen, strongest in E-ink, plus soft page lighting in the smooth modes. It ignores clicks and is hidden from screenshots.
 
 - **Strength control** from 25% to 100%.
 - **Smooth fades** between filters, with no sudden flashes.
@@ -72,7 +74,7 @@ Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linu
 | **Automatic (by time of day)** | Changes the filter for you: **Paper** from 07:00, **Evening** from 19:00, **Candlelight** from 22:00. Choosing a filter by hand switches Automatic off. |
 | **Schedule** | Pick when Paper, Evening and Candlelight start (Candlelight can be set to *Never*). |
 | **Off** | Normal screen colours. |
-| **Paper / Sepia / E-ink / Evening / Candlelight** | Turns that filter on across the whole screen. Hover over one to see what it's for. |
+| **Paper / Sepia / E-ink / E-ink Warm / Evening / Candlelight** | Turns that filter on across the whole screen. Hover over one to see what it's for. |
 | **Strength** | Light (25%), Medium (50%), Strong (75%) or Full (100%). |
 | **Paper texture** | Mac only. Turns the paper grain on or off. |
 | **20-20-20 eye-break reminders** | Every 20 minutes, a notification reminds you to look about 6 m (20 ft) away for 20 seconds. |

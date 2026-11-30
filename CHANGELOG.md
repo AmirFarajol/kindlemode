@@ -9,7 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **E-ink on Apple Silicon Macs:** the screen now actually turns grey. PaperTint uses macOS's own Accessibility grayscale filter; the old method reported success but left colours on. It no longer needs a consent prompt, and it never turns off grayscale you enabled yourself.
 
 ### Added
-- **Paper texture (Mac):** a very faint, matte paper grain over the whole screen, strongest in E-ink. Click-through, on every Space and full-screen app, hidden from screenshots, and can be switched off in the menu.
+- **E-ink Warm** mode: E-ink with an amber front light, like an e-reader in the evening.
+- **Ink weight** in every mode: slightly darker mid-tones, so thin screen text looks printed.
+- **Paper texture (Mac):** a very faint, matte paper grain over the whole screen, strongest in E-ink. Click-through, on every Space and full-screen app, hidden from screenshots, and can be switched off in the menu. Includes faint paper fibres and, in the smooth modes, soft page lighting.
 
 ### Changed
 - **All five modes redesigned from real reading devices:**

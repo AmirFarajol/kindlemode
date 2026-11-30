@@ -1,5 +1,7 @@
 """The filters must actually be easier on the eyes, and the maths must be right."""
 
+from dataclasses import replace
+
 import pytest
 
 from papertint.filters import (
@@ -115,3 +117,20 @@ def test_texture_fades_with_strength():
     eink = next(f for f in FILTERS if f.id == "eink")
     assert eink.at_strength(0).texture == 0
     assert eink.at_strength(0.5).texture == pytest.approx(eink.texture / 2)
+
+
+def test_ink_weight_darkens_mid_tones_but_keeps_ends():
+    paper = next(f for f in FILTERS if f.id == "paper")
+    flat = replace(paper, weight=1.0)
+    r, _, _ = gamma_ramps(paper, 256)
+    r0, _, _ = gamma_ramps(flat, 256)
+    assert r[0] == pytest.approx(r0[0]) and r[-1] == pytest.approx(r0[-1])
+    assert r[128] < r0[128], "anti-aliased text edges come out darker, like printed ink"
+    assert paper.at_strength(0).weight == pytest.approx(1.0)
+
+
+def test_eink_warm_is_e_ink_with_a_warm_light():
+    by_id = {f.id: f for f in FILTERS}
+    warm, cool = by_id["eink-warm"], by_id["eink"]
+    assert warm.grayscale and warm.levels == cool.levels
+    assert blue_reduction(warm) > blue_reduction(cool)

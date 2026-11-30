@@ -17,7 +17,8 @@ def _blend(a: Filter, b: Filter, t: float) -> Filter:
     white = tuple(x + (y - x) * t for x, y in zip(a.white, b.white))
     black = tuple(x + (y - x) * t for x, y in zip(a.black, b.black))
     texture = a.texture + (b.texture - a.texture) * t
-    return replace(b, white=white, black=black, texture=texture)
+    weight = a.weight + (b.weight - a.weight) * t
+    return replace(b, white=white, black=black, texture=texture, weight=weight)
 
 
 class ScreenController(QObject):
