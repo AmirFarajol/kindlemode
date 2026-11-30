@@ -1,6 +1,6 @@
 # Installing PaperTint on Windows and Linux (preview)
 
-> **Status:** No release has been published yet. Windows and Linux builds are **previews**: they are built and smoke-tested in CI, but haven't yet been tested by hand on real hardware. Please report problems.
+> **Download:** [the Releases page](https://github.com/AmirFarajol/papertint/releases/latest). Windows and Linux builds are **previews**: they're built and tested automatically, but haven't been tested by hand on real hardware yet. Please [report problems](https://github.com/AmirFarajol/papertint/issues).
 
 ## Windows 10 and 11
 
@@ -9,7 +9,7 @@
 3. Open the folder and double-click **PaperTint.exe**.
 4. Find the book icon in the system tray (click **^** next to the clock if it's hidden). Left-click it to switch the filter off and on; right-click for the menu. Tick **Open at login** to start it automatically.
 
-**"Windows protected your PC" (SmartScreen):** preview builds aren't code-signed yet. If you downloaded PaperTint from this repository's Releases page, click **More info → Run anyway**.
+**"Windows protected your PC" (SmartScreen):** builds aren't code-signed yet. If you downloaded PaperTint from this repository's Releases page, click **More info → Run anyway**.
 
 **How it works:** PaperTint uses the Windows Magnification API's full-screen colour effect. Windows removes the effect automatically when PaperTint quits or crashes.
 
