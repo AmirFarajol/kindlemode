@@ -105,7 +105,7 @@ def test_recover_is_noop_when_clean(mac):
 def test_switching_from_eink_to_tint_turns_grayscale_off(mac):
     backend, fake, path = mac
     backend.apply(FILTERS["eink"])
-    backend.apply(FILTERS["sepia"])
+    backend.apply(FILTERS["paper"])
     assert fake.gray is False and not path.exists()
 
 

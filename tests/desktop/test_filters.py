@@ -31,7 +31,7 @@ def test_every_filter_keeps_text_readable(f):
 
 def test_presets_get_progressively_warmer_towards_night():
     by_id = {f.id: f for f in FILTERS}
-    assert blue_reduction(by_id["paper"]) < blue_reduction(by_id["evening"]) < blue_reduction(by_id["candle"])
+    assert blue_reduction(by_id["paper"]) < blue_reduction(by_id["eink"].with_warmth(1)) < blue_reduction(by_id["night"])
 
 
 def test_strength_blends_between_off_and_full():
@@ -99,18 +99,11 @@ def test_black_point_lifts_the_bottom_of_the_ramp_and_fades_with_strength():
     assert eink.at_strength(0.5).black == pytest.approx(tuple(k / 2 for k in eink.black))
 
 
-def test_eink_has_sixteen_grey_tones_and_others_stay_smooth():
-    by_id = {f.id: f for f in FILTERS}
-    r, _, _ = gamma_ramps(by_id["eink"], 256)
-    assert len(set(r)) == 16
-    assert all(x <= y for x, y in zip(r, r[1:]))
-    assert len(set(gamma_ramps(by_id["paper"], 256)[0])) == 256
-
-
-def test_sepia_ink_is_brown_like_a_kindle_page():
-    sepia = next(f for f in FILTERS if f.id == "sepia")
-    r, g, b = sepia.black
-    assert r - b > 0.08, "sepia text is brown, not black"
+def test_every_mode_is_smooth_no_banding():
+    # Posterised tones band gradients and turn the paper grain into blotches: tiring to look at.
+    for f in FILTERS:
+        assert f.levels == 0
+        assert len(set(gamma_ramps(f, 256)[0])) == 256
 
 
 def test_texture_fades_with_strength():
@@ -139,7 +132,7 @@ def test_one_e_ink_mode_with_a_warm_front_light():
     assert blue_reduction(cool) < blue_reduction(half) < blue_reduction(warm)
     for f in (cool, half, warm):
         r, g, b = f.white
-        assert r >= g >= b and contrast_on_black(f) >= 7 and f.grayscale and f.levels == 16
+        assert r >= g >= b and contrast_on_black(f) >= 7 and f.grayscale
 
 
 def test_warmth_does_nothing_to_modes_without_a_front_light():

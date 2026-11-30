@@ -62,7 +62,7 @@ def grain_values(size: int = TILE, seed: int = 7) -> list[float]:
     out = []
     for y in range(size):
         for x in range(size):
-            v = 0.35 * rng.gauss(0, 0.5) + 0.8 * mottle(x, y)
+            v = 0.35 * rng.gauss(0, 0.5) + 0.65 * mottle(x, y)
             out.append(max(-1.0, min(1.0, v)))
     return out
 

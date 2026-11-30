@@ -76,7 +76,7 @@ def main() -> int:
         else:
             panels.append((f.name, f))
     filters = [f for _, f in panels]
-    cols = 4
+    cols = 3
     rows = (len(filters) + cols - 1) // cols
     label_h = 30
     sheet = QImage(cols * (W + PAD) + PAD, rows * (H + label_h + PAD) + PAD, QImage.Format.Format_RGB32)

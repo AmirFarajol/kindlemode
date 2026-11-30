@@ -23,7 +23,7 @@ def test_x11_gamma_apply_and_restore(tmp_path):
     if not crtcs:
         pytest.skip("this X server has no gamma-capable outputs")
     before = b._read(crtcs[0])
-    b.apply(FILTERS["sepia"])
+    b.apply(FILTERS["paper"])
     after = b._read(crtcs[0])
     assert after[2][-1] < after[0][-1], "blue top end must be lower than red after a warm filter"
     assert (tmp_path / "fx.json").exists(), "persistent gamma must be recorded for crash recovery"

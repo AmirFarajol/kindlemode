@@ -16,7 +16,7 @@ from papertint.backends import get_backend
 from papertint.backends.base import ScreenBackend
 from papertint.controller import ScreenController
 from papertint.filters import blue_reduction, load_filters
-from papertint.schedule import EVENING_CHOICES, MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm
+from papertint.schedule import MORNING_CHOICES, NIGHT_CHOICES, Schedule, hhmm
 from papertint.state import state_dir
 from papertint.texture import PaperTexture
 
@@ -107,7 +107,7 @@ class TrayApp:
         m.addSeparator()
 
         self.auto_action = QAction("Automatic (by time of day)", m, checkable=True)
-        self.auto_action.setToolTip("Paper in the day, Evening after sunset, Candlelight late at night.")
+        self.auto_action.setToolTip("Paper in the day, Night from the evening.")
         self.auto_action.triggered.connect(self.set_auto)
         m.addAction(self.auto_action)
         self._build_schedule_menu(m.addMenu("Schedule"))
@@ -128,7 +128,8 @@ class TrayApp:
             self.filter_actions[f.id] = a
         m.setToolTipsVisible(True)
 
-        self._build_warmth_menu(m.addMenu("E-ink warm light"))
+        self.warmth_menu = m.addMenu("E-ink warm light")
+        self._build_warmth_menu(self.warmth_menu)
         strength_menu = m.addMenu("Strength")
         self.strength_group = QActionGroup(strength_menu)
         self.strength_actions = {}
@@ -161,7 +162,9 @@ class TrayApp:
         menu.setToolTipsVisible(True)
         group = QActionGroup(menu)
         self.warmth_auto_action = self._radio(menu, group, "Automatic (warmer in the evening)", lambda: self.set_warmth("auto"))
-        self.warmth_auto_action.setToolTip("Like an e-reader's scheduled warmth: cool by day, warmer from the evening, amber at night.")
+        self.warmth_auto_action.setToolTip(
+            "Like an e-reader's scheduled warmth: cool by day, warming gradually over the two hours before Night."
+        )
         menu.addSeparator()
         self.warmth_actions = {}
         for value, label in WARMTHS:
@@ -174,14 +177,13 @@ class TrayApp:
         self.time_actions: dict[str, dict] = {}
         for key, title, choices in (
             ("morning", "Paper from", MORNING_CHOICES),
-            ("evening", "Evening from", EVENING_CHOICES),
-            ("night", "Candlelight from", NIGHT_CHOICES),
+            ("night", "Night from", NIGHT_CHOICES),
         ):
             sub = menu.addMenu(title)
             group = QActionGroup(sub)
             self.time_actions[key] = {}
             for value in choices:
-                label = "Never" if value is None else hhmm(value)
+                label = hhmm(value)
                 self.time_actions[key][value] = self._radio(
                     sub, group, label, lambda _=False, k=key, v=value: self.set_schedule_time(k, v)
                 )
@@ -246,10 +248,10 @@ class TrayApp:
                 return default
 
         base = Schedule()
+        # 0.1.x's "Candlelight from" time (schedule/night) carries over as "Night from".
         return base.with_times(
             morning=minutes("morning", base.morning) or base.morning,
-            evening=minutes("evening", base.evening) or base.evening,
-            night=minutes("night", base.night),
+            night=minutes("night", base.night) or base.night,
         )
 
     def _set_auto_flag(self, on: bool) -> None:
@@ -275,10 +277,10 @@ class TrayApp:
             self.settings.setValue("filter", target)
             self._sync_checks()
 
-    def set_schedule_time(self, key: str, value: int | None) -> None:
+    def set_schedule_time(self, key: str, value: int) -> None:
         self.schedule = self.schedule.with_times(**{key: value})
         self._apply_warmth()
-        self.settings.setValue(f"schedule/{key}", "none" if getattr(self.schedule, key) is None else getattr(self.schedule, key))
+        self.settings.setValue(f"schedule/{key}", getattr(self.schedule, key))
         self._apply_schedule()
         self._sync_checks()
 
@@ -344,6 +346,7 @@ class TrayApp:
         (self.filter_actions.get(fid) if fid else self.off_action).setChecked(True)
         nearest = min(self.strength_actions, key=lambda v: abs(v - self.controller.strength))
         self.strength_actions[nearest].setChecked(True)
+        self.warmth_menu.setEnabled(bool(fid and self.controller.filters[fid].has_warmth))
         warmth = self._warmth_setting()
         if warmth == "auto":
             self.warmth_auto_action.setChecked(True)
@@ -382,9 +385,7 @@ class TrayApp:
         first_run = self.settings.value("filter") is None
         strength = float(self.settings.value("strength", 0.75))
         self.controller.set_strength(strength, animate=False)
-        if self.settings.value("filter") == "eink-warm":  # 0.1.x had a separate warm E-ink mode
-            self.settings.setValue("filter", "eink")
-            self.settings.setValue("einkWarmth", 1.0)
+        self._migrate_old_modes()
         self._apply_warmth(animate=False)
         self.login_action.setChecked(self.autostart.is_enabled())
         self.break_action.setChecked(self.settings.value("breaks", False, type=bool))
@@ -414,6 +415,16 @@ class TrayApp:
     def set_texture(self, on: bool) -> None:
         self.texture.set_enabled(on)
         self.settings.setValue("texture", on)
+
+    # Modes from earlier versions and the mode that replaces each one.
+    OLD_MODES = {"sepia": "paper", "evening": "night", "candle": "night", "eink-warm": "eink"}
+
+    def _migrate_old_modes(self) -> None:
+        old = self.settings.value("filter")
+        if old in self.OLD_MODES:
+            self.settings.setValue("filter", self.OLD_MODES[old])
+            if old == "eink-warm":
+                self.settings.setValue("einkWarmth", 1.0)
 
     def shutdown(self) -> None:
         self.controller.turn_off_now()

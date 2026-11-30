@@ -6,7 +6,7 @@
     {
       "id": "paper",
       "name": "Paper",
-      "description": "Bright, warm book paper with soft black ink and a light grain. For daytime reading.",
+      "description": "Warm book paper with soft black ink, keeping colour. For daytime and everyday work.",
       "whitePoint": "#FFF4E2",
       "blackPoint": "#1C1A17",
       "grayscale": false,
@@ -14,23 +14,12 @@
       "inkWeight": 1.12
     },
     {
-      "id": "sepia",
-      "name": "Sepia",
-      "description": "Cream pages and brown ink, like a Kindle sepia page or an old paperback.",
-      "whitePoint": "#F7E8CC",
-      "blackPoint": "#4A3826",
-      "grayscale": false,
-      "texture": 0.6,
-      "inkWeight": 1.15
-    },
-    {
       "id": "eink",
       "name": "E-ink",
-      "description": "A complete e-reader page: matte light-grey paper with fibres, 16 grey tones, solid ink, and a front light that turns warm in the evening.",
+      "description": "A complete e-reader page for reading: matte grey paper, no colour, solid ink, and a front light that turns warm in the evening.",
       "whitePoint": "#E6E3DA",
       "blackPoint": "#191817",
       "grayscale": true,
-      "levels": 16,
       "texture": 1.0,
       "inkWeight": 1.3,
       "warmLight": {
@@ -39,19 +28,9 @@
       }
     },
     {
-      "id": "evening",
-      "name": "Evening",
-      "description": "Amber pages and dark-brown ink, like an e-reader's warm light after sunset.",
-      "whitePoint": "#EDC08F",
-      "blackPoint": "#1E140C",
-      "grayscale": false,
-      "texture": 0.35,
-      "inkWeight": 1.12
-    },
-    {
-      "id": "candle",
-      "name": "Candlelight",
-      "description": "Very warm and dim, like reading by candlelight in a dark room before sleep.",
+      "id": "night",
+      "name": "Night",
+      "description": "Very warm and dim, for a dark room before sleep. Removes most blue light.",
       "whitePoint": "#CD925C",
       "blackPoint": "#170E07",
       "grayscale": false,
