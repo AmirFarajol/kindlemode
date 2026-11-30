@@ -1,0 +1,80 @@
+"""Render assets/screenshots/filters-preview.png: one sample screen shown through each filter.
+
+Screenshots can't capture KindleMode's real effect (it changes the display's colour output,
+after screenshots are taken), so this applies the same maths to a sample image instead.
+"""
+
+import sys
+from pathlib import Path
+
+from PySide6.QtCore import QRectF, Qt
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "desktop" / "src"))
+from kindlemode.filters import LUMA, NEUTRAL, load_filters  # noqa: E402
+
+W, H, PAD = 360, 240, 16
+
+
+def sample() -> QImage:
+    img = QImage(W, H, QImage.Format.Format_RGB32)
+    img.fill(QColor("#FFFFFF"))
+    p = QPainter(img)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.fillRect(0, 0, W, 28, QColor("#ECECEC"))
+    for i, c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")):
+        p.setBrush(QColor(c)); p.setPen(Qt.PenStyle.NoPen); p.drawEllipse(10 + i * 18, 9, 11, 11)
+    p.fillRect(QRectF(PAD, 44, 110, 80), QColor("#2F7BF6"))
+    p.fillRect(QRectF(PAD + 30, 74, 80, 50), QColor("#F4B400"))
+    p.setPen(QColor("#111111"))
+    f = QFont("Georgia"); f.setPointSize(13); p.setFont(f)
+    text = "The rain had stopped by the time she reached the harbour, and the town was quiet."
+    p.drawText(QRectF(140, 44, W - 156, 90), Qt.TextFlag.TextWordWrap, text)
+    p.fillRect(QRectF(PAD, 144, W - 2 * PAD, 2), QColor("#DDDDDD"))
+    for row in range(3):
+        p.fillRect(QRectF(PAD, 160 + row * 22, W - 2 * PAD - row * 60, 10), QColor("#9A9A9A"))
+    p.end()
+    return img
+
+
+def filtered(src: QImage, f) -> QImage:
+    out = src.copy()
+    for y in range(out.height()):
+        for x in range(out.width()):
+            c = out.pixelColor(x, y)
+            r, g, b = c.redF(), c.greenF(), c.blueF()
+            if f.grayscale:
+                r = g = b = LUMA[0] * r + LUMA[1] * g + LUMA[2] * b
+            out.setPixelColor(x, y, QColor.fromRgbF(r * f.white[0], g * f.white[1], b * f.white[2]))
+    return out
+
+
+def main() -> int:
+    QGuiApplication(sys.argv)
+    filters = [NEUTRAL] + load_filters()[0]
+    cols = 3
+    rows = (len(filters) + cols - 1) // cols
+    label_h = 30
+    sheet = QImage(cols * (W + PAD) + PAD, rows * (H + label_h + PAD) + PAD, QImage.Format.Format_RGB32)
+    sheet.fill(QColor("#FAFAF7"))
+    p = QPainter(sheet)
+    src = sample()
+    font = QFont(); font.setPointSize(14); font.setBold(True); p.setFont(font)
+    for i, f in enumerate(filters):
+        x = PAD + (i % cols) * (W + PAD)
+        y = PAD + (i // cols) * (H + label_h + PAD)
+        p.setPen(QColor("#222222"))
+        p.drawText(QRectF(x, y, W, label_h), Qt.AlignmentFlag.AlignVCenter, "Normal" if f is NEUTRAL else f.name)
+        p.drawImage(x, y + label_h, filtered(src, f))
+        p.setPen(QColor("#CCCCCC")); p.drawRect(x, y + label_h, W - 1, H - 1)
+    p.end()
+    out = ROOT / "assets" / "screenshots" / "filters-preview.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(str(out))
+    print(out)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

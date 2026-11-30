@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KindleMode reading presets",
+  "type": "object",
+  "required": ["version", "default", "presets"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": { "type": "integer", "minimum": 1 },
+    "default": { "type": "string" },
+    "presets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "background", "text", "accent", "fontFamily", "fontSize", "lineHeight", "marginPercent"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "background": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "text": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "fontFamily": { "enum": ["serif", "sans-serif"] },
+          "fontSize": { "type": "number", "minimum": 10, "maximum": 48 },
+          "lineHeight": { "type": "number", "minimum": 1, "maximum": 3 },
+          "marginPercent": { "type": "number", "minimum": 0, "maximum": 30 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "./screen-filters.schema.json",
+  "version": 1,
+  "default": "paper",
+  "filters": [
+    {
+      "id": "paper",
+      "name": "Paper",
+      "description": "Soft, warm white for daytime. Takes the glare off bright pages.",
+      "whitePoint": "#FFF3DE",
+      "grayscale": false
+    },
+    {
+      "id": "sepia",
+      "name": "Sepia",
+      "description": "Warmer, like an old book. Good for long reading sessions.",
+      "whitePoint": "#F6DDB4",
+      "grayscale": false
+    },
+    {
+      "id": "eink",
+      "name": "E-ink",
+      "description": "Grey tones on warm paper, like an e-reader. Removes distracting colour.",
+      "whitePoint": "#F4EFE4",
+      "grayscale": true
+    },
+    {
+      "id": "evening",
+      "name": "Evening",
+      "description": "Much less blue light and a little dimmer, for after sunset.",
+      "whitePoint": "#E8B886",
+      "grayscale": false
+    },
+    {
+      "id": "candle",
+      "name": "Candlelight",
+      "description": "Very warm and dim, for reading in a dark room before sleep.",
+      "whitePoint": "#B97A45",
+      "grayscale": false
+    }
+  ]
+}

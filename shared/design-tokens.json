@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "color": {
+    "ink": "#1F1D1A",
+    "paper": "#F7F4EC",
+    "muted": "#7A6F5A",
+    "rule": "#DCD5C4",
+    "focus": "#2F5D8A"
+  },
+  "font": {
+    "serif": ["New York", "Georgia", "Times New Roman", "serif"],
+    "sans": ["SF Pro Text", "Helvetica Neue", "Arial", "sans-serif"]
+  },
+  "space": { "xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 40 },
+  "radius": { "sm": 4, "md": 8 },
+  "minContrastRatio": 4.5
+}

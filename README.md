@@ -1,0 +1,217 @@
+<p align="center">
+  <img src="assets/icon/kindlemode-1024.png" width="128" alt="KindleMode icon: an open book on warm paper">
+</p>
+
+<h1 align="center">KindleMode</h1>
+
+<p align="center">Make your whole screen calmer and more paper-like: warm, soft, and easier on the eyes.<br>For macOS, Windows and Linux, with an iPhone companion.</p>
+
+<p align="center">
+  <a href="https://github.com/AmirFarajol/kindlemode/actions/workflows/ci.yml"><img src="https://github.com/AmirFarajol/kindlemode/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT licence"></a>
+</p>
+
+> **Early prototype (0.1.0, unreleased).** It works and is tested, but there's no downloadable release yet. You can run it from source today.
+
+## Introduction
+
+KindleMode sits in your menu bar (Mac) or system tray (Windows, Linux) and puts a gentle filter over **everything** on screen: every app, web page and document. White becomes warm paper, black stays black, and blue light drops, especially in the evening. Turn on **E-ink** to remove colour altogether.
+
+It needs no permissions, never reads your screen, has no network access, and collects nothing.
+
+**Contents:** [Screenshots](#screenshots) · [Features](#main-features) · [Platforms](#supported-platforms) · [How to use](#how-to-use) · [Install on Mac](#mac-installation) · [Homebrew](#homebrew-installation) · [iPhone](#iphone-installation) · [Developer setup](#developer-setup) · [Building](#building-from-source) · [Troubleshooting](#troubleshooting) · [Project structure](#project-structure) · [Privacy and security](#privacy-and-security) · [Limitations](#known-limitations) · [Roadmap](#roadmap) · [Contributing](#contributing) · [Licence](#licence)
+
+## Screenshots
+
+![The same sample screen shown normally and through each KindleMode filter](assets/screenshots/filters-preview.png)
+
+*Simulated preview: KindleMode changes the display's colour output, which screenshots can't capture, so this image applies the same colour maths to a sample screen.*
+
+## Main features
+
+- **Five eye-friendly filters:**
+
+  | Filter | Use it for | Blue light removed |
+  |---|---|---|
+  | Paper | Daytime reading | 13% |
+  | Sepia | Long sessions | 29% |
+  | E-ink | Grey tones, no distracting colour | 11% + no colour |
+  | Evening | After sunset | 47% |
+  | Candlelight | A dark room before sleep | 73% |
+
+- **Strength control** from 25% to 100%.
+- **Smooth fades** between filters, with no sudden flashes.
+- **Readable by design:** every filter keeps text contrast above the WCAG AA level, and automated tests check this.
+- **20-20-20 eye-break reminders** (optional).
+- **Never leaves your screen stuck:** colours go back to normal when you quit, and after a crash on the next launch.
+- **iPhone:** a guide to setting up iOS's built-in whole-screen filters, plus a paper-like reader.
+
+More in [docs/eye-comfort.md](docs/eye-comfort.md).
+
+## Supported platforms
+
+| Platform | Requirement | Whole-screen filters | E-ink grayscale | Status |
+|---|---|---|---|---|
+| Mac, Apple Silicon | macOS 14+ | ✓ | ✓ experimental (opt-in) | Tested on real hardware |
+| Mac, Intel | macOS 14+ | ✓ | ✓ experimental (opt-in) | Universal build; not yet tested on Intel |
+| Windows 10 / 11 | x64 | ✓ | ✓ | Preview: tested in CI only |
+| Linux, X11 | x86_64 | ✓ | Tint only | Preview: tested in CI on a virtual display |
+| Linux, Wayland | — | ✗ | ✗ | Not supported. Wayland doesn't let apps change screen colours. |
+| iPhone / iPad | iOS | Guide to built-in settings | Built-in Greyscale | Runs in Expo Go; not yet on TestFlight or the App Store |
+
+## How to use
+
+Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linux):
+
+| Menu item | What it does |
+|---|---|
+| **Off** | Normal screen colours. |
+| **Paper / Sepia / E-ink / Evening / Candlelight** | Turns that filter on across the whole screen. Hover over one to see what it's for. |
+| **Strength** | Light (25%), Medium (50%), Strong (75%) or Full (100%). |
+| **20-20-20 eye-break reminders** | Every 20 minutes, a notification reminds you to look about 6 m (20 ft) away for 20 seconds. |
+| **About KindleMode** | Version and which screen system is in use. |
+| **Quit KindleMode** | Puts your screen colours back to normal and closes the app. |
+
+The first time it opens, KindleMode turns on **Paper at 50%** so you can see the difference. After that it remembers your filter, strength and reminder setting. On a Mac, the first time you choose **E-ink** it asks for confirmation, because grayscale uses an undocumented macOS feature.
+
+**Suggested routine:** Paper or Sepia during the day, Evening after sunset, Candlelight in a dark room before sleep. Also lower your screen brightness at night; KindleMode works on top of it. Turn KindleMode off for photo, video or design work where colours must be accurate.
+
+**Command line** (on Mac the program is at `/Applications/KindleMode.app/Contents/MacOS/KindleMode`):
+
+```text
+KindleMode --list      show the filters and how much blue light each removes
+KindleMode --reset     put the screen colours back to normal and exit
+KindleMode --version   show the version
+```
+
+## Mac installation
+
+**Not available yet.** Once the first release is published:
+
+1. Download **KindleMode-&lt;version&gt;.dmg** from [Releases](https://github.com/AmirFarajol/kindlemode/releases).
+2. Open it and drag **KindleMode** into **Applications**.
+3. Open KindleMode. Look for the book icon in the menu bar.
+
+No Python or developer tools needed. See the [Mac guide](docs/install-mac.md), [uninstall guide](docs/uninstall-mac.md), and the [Windows and Linux guide](docs/install-windows-linux.md).
+
+## Homebrew installation
+
+**Not available yet.** A Homebrew cask will be published after the first signed, notarised Mac release. See [docs/homebrew.md](docs/homebrew.md).
+
+## iPhone installation
+
+**Not available yet** on TestFlight or the App Store. iPhone apps can't be installed with Homebrew or Terminal; Apple only allows the App Store, TestFlight or developer builds. iOS also doesn't allow apps to filter the whole screen, so the iPhone app guides you through Apple's built-in settings instead. See [docs/iphone.md](docs/iphone.md).
+
+## Developer setup
+
+Requirements: Python 3.11+, Node.js 22 (iPhone app only), and Git. On Linux you also need an X11 session with `libX11` and `libXrandr`.
+
+```bash
+git clone https://github.com/AmirFarajol/kindlemode.git
+cd kindlemode/desktop
+python3 -m venv .venv
+.venv/bin/pip install --require-hashes -r requirements-dev.lock
+.venv/bin/pip install --no-deps -e .
+.venv/bin/python -m kindlemode
+```
+
+On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\python`.
+
+**iPhone app:**
+
+```bash
+cd iphone
+npm ci
+npx expo start    # scan the QR code with the iPhone Camera; it opens in Expo Go
+```
+
+**Tests:**
+
+```bash
+QT_QPA_PLATFORM=offscreen desktop/.venv/bin/pytest
+(cd iphone && npm test && npm run typecheck)
+```
+
+## Building from source
+
+```bash
+scripts/build_mac.sh              # macOS: .app, .dmg, .zip, SHA256SUMS.txt
+scripts/verify_mac_build.sh       # check checksums, DMG contents, signature, bundled app
+python scripts/build_desktop.py   # Windows .zip or Linux .tar.gz (run on that OS)
+```
+
+Local builds are **unsigned**, so other computers will warn about them. See [signing and notarisation](docs/signing-and-notarization.md) and [docs/developing.md](docs/developing.md).
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| I can't see the icon | Mac: it's in the menu bar at the top right, and may be hidden behind the notch. Hold ⌘ and drag icons to make room. Windows: click **^** next to the clock. GNOME on Linux: install the AppIndicator extension. |
+| The screen stays grey or tinted after a crash | Open KindleMode again (it fixes this when it starts), or run `KindleMode --reset`. |
+| The filter disappeared after sleep or plugging in a display | KindleMode re-applies it within 30 seconds. Choosing the filter again re-applies it straight away. |
+| Colours look doubled or too strong | Turn off the OS's own filters: macOS *Accessibility → Display → Colour Filters*, Windows *Accessibility → Colour filters*, Night Shift / Night Light. |
+| "KindleMode is already running" | Only one copy can run at a time. Look for the existing icon. |
+| Linux says Wayland isn't supported | Log out and choose an "Xorg" / X11 session on the login screen, or use your desktop's Night Light. |
+| macOS: "Apple could not verify…" / Windows: "Windows protected your PC" | You have an unsigned development build. See the [Mac guide](docs/install-mac.md) and the [Windows and Linux guide](docs/install-windows-linux.md). |
+
+## Project structure
+
+```text
+desktop/     Menu-bar / tray app (Python + PySide6) for macOS, Windows and Linux
+  src/kindlemode/backends/   One screen-colour backend per OS
+iphone/      iPhone companion (Expo + React Native + TypeScript)
+shared/      Screen filters, reading presets and design tokens
+tests/       Desktop and shared tests (iPhone tests live in iphone/src)
+scripts/     Build, verify, icon, preview and Homebrew scripts
+packaging/   Homebrew cask template
+docs/        Guides for users, developers and maintainers
+.github/     CI, CodeQL, dependency review, draft releases, Dependabot
+```
+
+## Privacy and security
+
+- **No permissions:** no Screen Recording, Accessibility or admin rights. KindleMode changes how colours are shown and never reads the screen.
+- **No network:** no telemetry, analytics, update checks or accounts.
+- **Crash-safe:** anything that could outlive the app is recorded *before* it's switched on and undone on quit, on the next launch, or with `--reset`.
+- **Supply chain:** dependencies are pinned with hashes, CI actions are pinned to exact commits, and CI scans for secrets, vulnerable dependencies and code issues.
+- **Releases:** built by CI only, published as drafts for a maintainer to review, with SHA-256 checksums for every file.
+
+Full details are in [docs/security-model.md](docs/security-model.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Documentation
+
+| Guide | For |
+|---|---|
+| [install-mac.md](docs/install-mac.md) / [uninstall-mac.md](docs/uninstall-mac.md) | Mac users |
+| [install-windows-linux.md](docs/install-windows-linux.md) | Windows and Linux users |
+| [iphone.md](docs/iphone.md) | iPhone app, TestFlight and App Store |
+| [eye-comfort.md](docs/eye-comfort.md) | What each feature does for your eyes |
+| [homebrew.md](docs/homebrew.md) | Homebrew tap (planned) |
+| [developing.md](docs/developing.md) | Running, testing and building from source |
+| [releasing.md](docs/releasing.md) | Release checklist |
+| [signing-and-notarization.md](docs/signing-and-notarization.md) | Apple, Windows and Linux signing |
+| [security-model.md](docs/security-model.md) | Security design |
+
+## Known limitations
+
+- **Wayland** isn't supported on Linux yet. On X11, E-ink gives the warm tint but can't remove colour.
+- **Mac E-ink** uses an undocumented macOS function. If KindleMode is force-quit, grayscale stays on until you open KindleMode again or run `KindleMode --reset`.
+- Mac, Windows and Linux builds aren't signed yet, so macOS Gatekeeper and Windows SmartScreen will warn.
+- The Windows and Linux builds, and the Intel half of the Mac build, haven't been tested on real hardware yet.
+- No automatic schedule yet (for example, Evening at sunset). Settings stay the same until you change them.
+- Screen recordings and screenshots show normal colours. KindleMode only changes what your eyes see.
+- **Name:** "Kindle" is an Amazon trademark. The public name may need to change before App Store submission (see [docs/iphone.md](docs/iphone.md#known-risk-the-name)).
+
+## Roadmap
+
+- **0.1.0, first prototype:** whole-screen filters on macOS, Windows and X11; iPhone guide and reader; packaging and CI.
+- **0.2.0, expanded functionality:** sunset/sunrise schedule, start at login, keyboard shortcut, per-display settings, signed and notarised Mac release, Homebrew tap, TestFlight beta, hand-testing on Windows and Linux.
+- **1.0.0, first stable release:** Wayland (via portals, where desktops support it), signed Windows builds, App Store release, accessibility review, localisation.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md). For how KindleMode handles security, see [docs/security-model.md](docs/security-model.md).
+
+## Licence
+
+[MIT](LICENSE) © 2026 KindleMode contributors.
