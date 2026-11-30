@@ -27,7 +27,7 @@ Turn off macOS's own *System Settings → Accessibility → Display → Colour F
 
 ## Open at login (optional)
 
-*System Settings → General → Login Items → +* → choose KindleMode.
+Click the KindleMode icon and tick **Open at login**. macOS may show a notification that a background item was added; that's this setting. Untick it to stop.
 
 ## "Apple could not verify 'KindleMode'…"
 

@@ -7,7 +7,7 @@
 1. Download **KindleMode-&lt;version&gt;-windows-x64.zip** from [Releases](https://github.com/AmirFarajol/kindlemode/releases).
 2. Right-click → **Extract All…** and choose a folder, for example `C:\Users\<you>\Apps\KindleMode`.
 3. Open the folder and double-click **KindleMode.exe**.
-4. Find the book icon in the system tray (click **^** next to the clock if it's hidden).
+4. Find the book icon in the system tray (click **^** next to the clock if it's hidden). Left-click it to switch the filter off and on; right-click for the menu. Tick **Open at login** to start it automatically.
 
 **"Windows protected your PC" (SmartScreen):** preview builds aren't code-signed yet. If you downloaded KindleMode from this repository's Releases page, click **More info → Run anyway**.
 
@@ -40,7 +40,7 @@ Needed system libraries (normally already installed): `libX11`, `libXrandr`, `li
 
 ## Removing KindleMode
 
-Quit it from the tray menu, then delete the folder. To remove settings too:
+Untick **Open at login** and quit KindleMode from the tray menu, then delete the folder. (If you deleted the folder first: on Windows remove the `KindleMode` value under `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run` with Registry Editor; on Linux `rm ~/.config/autostart/kindlemode.desktop`.) To remove settings too:
 
 - **Windows:** delete `%APPDATA%\KindleMode`
 - **Linux:** `rm -rf ~/.local/state/KindleMode`

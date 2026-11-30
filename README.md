@@ -42,7 +42,9 @@ It needs no permissions, never reads your screen, has no network access, and col
 - **Strength control** from 25% to 100%.
 - **Smooth fades** between filters, with no sudden flashes.
 - **Readable by design:** every filter keeps text contrast above the WCAG AA level, and automated tests check this.
+- **Automatic schedule:** Paper in the day, Evening after sunset, Candlelight late at night, with times you choose.
 - **20-20-20 eye-break reminders** (optional).
+- **Open at login** and, on Windows and Linux, one-click on/off from the tray icon.
 - **Never leaves your screen stuck:** colours go back to normal when you quit, and after a crash on the next launch.
 - **iPhone:** a guide to setting up iOS's built-in whole-screen filters, plus a paper-like reader.
 
@@ -65,14 +67,19 @@ Click the **open-book icon** in the menu bar (Mac) or system tray (Windows, Linu
 
 | Menu item | What it does |
 |---|---|
+| **Automatic (by time of day)** | Changes the filter for you: **Paper** from 07:00, **Evening** from 19:00, **Candlelight** from 22:00. Choosing a filter by hand switches Automatic off. |
+| **Schedule** | Pick when Paper, Evening and Candlelight start (Candlelight can be set to *Never*). |
 | **Off** | Normal screen colours. |
 | **Paper / Sepia / E-ink / Evening / Candlelight** | Turns that filter on across the whole screen. Hover over one to see what it's for. |
 | **Strength** | Light (25%), Medium (50%), Strong (75%) or Full (100%). |
 | **20-20-20 eye-break reminders** | Every 20 minutes, a notification reminds you to look about 6 m (20 ft) away for 20 seconds. |
+| **Open at login** | Starts KindleMode every time you log in. Untick to stop. |
 | **About KindleMode** | Version and which screen system is in use. |
 | **Quit KindleMode** | Puts your screen colours back to normal and closes the app. |
 
-The first time it opens, KindleMode turns on **Paper at 50%** so you can see the difference. After that it remembers your filter, strength and reminder setting. On a Mac, the first time you choose **E-ink** it asks for confirmation, because grayscale uses an undocumented macOS feature.
+**Windows and Linux:** left-click the tray icon to switch the filter off, and click again to bring it back. Right-click opens the menu.
+
+The first time it opens, KindleMode turns on **Paper at 50%** so you can see the difference. After that it remembers your filter, strength, schedule and reminder setting. On a Mac, the first time you choose **E-ink** it asks for confirmation, because grayscale uses an undocumented macOS feature.
 
 **Suggested routine:** Paper or Sepia during the day, Evening after sunset, Candlelight in a dark room before sleep. Also lower your screen brightness at night; KindleMode works on top of it. Turn KindleMode off for photo, video or design work where colours must be accurate.
 
@@ -198,14 +205,15 @@ Full details are in [docs/security-model.md](docs/security-model.md). To report 
 - **Mac E-ink** uses an undocumented macOS function. If KindleMode is force-quit, grayscale stays on until you open KindleMode again or run `KindleMode --reset`.
 - Mac, Windows and Linux builds aren't signed yet, so macOS Gatekeeper and Windows SmartScreen will warn.
 - The Windows and Linux builds, and the Intel half of the Mac build, haven't been tested on real hardware yet.
-- No automatic schedule yet (for example, Evening at sunset). Settings stay the same until you change them.
+- The schedule uses fixed clock times, not your local sunset.
+- No global keyboard shortcut yet.
 - Screen recordings and screenshots show normal colours. KindleMode only changes what your eyes see.
 - **Name:** "Kindle" is an Amazon trademark. The public name may need to change before App Store submission (see [docs/iphone.md](docs/iphone.md#known-risk-the-name)).
 
 ## Roadmap
 
-- **0.1.0, first prototype:** whole-screen filters on macOS, Windows and X11; iPhone guide and reader; packaging and CI.
-- **0.2.0, expanded functionality:** sunset/sunrise schedule, start at login, keyboard shortcut, per-display settings, signed and notarised Mac release, Homebrew tap, TestFlight beta, hand-testing on Windows and Linux.
+- **0.1.0, first prototype:** whole-screen filters on macOS, Windows and X11, automatic time-of-day schedule, open at login; iPhone guide and reader; packaging and CI.
+- **0.2.0, expanded functionality:** sunset-based schedule, keyboard shortcut, per-display settings, signed and notarised Mac release, Homebrew tap, TestFlight beta, hand-testing on Windows and Linux.
 - **1.0.0, first stable release:** Wayland (via portals, where desktops support it), signed Windows builds, App Store release, accessibility review, localisation.
 
 ## Contributing
