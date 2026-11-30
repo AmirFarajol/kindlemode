@@ -7,12 +7,15 @@ after screenshots are taken), so this applies the same maths to a sample image i
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter
+import math
+
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QBrush, QColor, QFont, QGuiApplication, QImage, QPainter, QPixmap, QRadialGradient
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "desktop" / "src"))
-from papertint.filters import LUMA, NEUTRAL, load_filters  # noqa: E402
+from papertint.filters import LUMA, NEUTRAL, gamma_ramps, load_filters  # noqa: E402
+from papertint.texture import MAX_OPACITY, PAGE_SHADE, grain_image  # noqa: E402
 
 W, H, PAD = 360, 240, 16
 
@@ -39,20 +42,39 @@ def sample() -> QImage:
 
 
 def filtered(src: QImage, f) -> QImage:
+    """Same order as on screen: paper grain on top, then grayscale, then the gamma ramps."""
     out = src.copy()
+    if f.texture > 0:
+        p = QPainter(out)
+        p.setOpacity(f.texture * MAX_OPACITY)
+        p.fillRect(out.rect(), QBrush(QPixmap.fromImage(grain_image())))
+        g = QRadialGradient(QPointF(W / 2, H / 2), math.hypot(W, H) / 2)
+        g.setColorAt(0.55, QColor(0, 0, 0, 0))
+        g.setColorAt(1.0, QColor(0, 0, 0, round(255 * PAGE_SHADE * f.texture)))
+        p.setOpacity(1.0)
+        p.fillRect(out.rect(), QBrush(g))
+        p.end()
+    ramps = gamma_ramps(f, 256)
     for y in range(out.height()):
         for x in range(out.width()):
             c = out.pixelColor(x, y)
-            r, g, b = c.redF(), c.greenF(), c.blueF()
+            rgb = [c.red(), c.green(), c.blue()]
             if f.grayscale:
-                r = g = b = LUMA[0] * r + LUMA[1] * g + LUMA[2] * b
-            out.setPixelColor(x, y, QColor.fromRgbF(r * f.white[0], g * f.white[1], b * f.white[2]))
+                rgb = [round(LUMA[0] * rgb[0] + LUMA[1] * rgb[1] + LUMA[2] * rgb[2])] * 3
+            out.setPixelColor(x, y, QColor.fromRgbF(*(ramps[i][rgb[i]] for i in range(3))))
     return out
 
 
 def main() -> int:
     QGuiApplication(sys.argv)
-    filters = [NEUTRAL] + load_filters()[0]
+    panels = [("Normal", NEUTRAL)]
+    for f in load_filters()[0]:
+        if f.has_warmth:
+            panels += [(f"{f.name}: day", f), (f"{f.name}: evening light", f.with_warmth(0.5)),
+                       (f"{f.name}: night light", f.with_warmth(1.0))]
+        else:
+            panels.append((f.name, f))
+    filters = [f for _, f in panels]
     cols = 3
     rows = (len(filters) + cols - 1) // cols
     label_h = 30
@@ -65,7 +87,7 @@ def main() -> int:
         x = PAD + (i % cols) * (W + PAD)
         y = PAD + (i // cols) * (H + label_h + PAD)
         p.setPen(QColor("#222222"))
-        p.drawText(QRectF(x, y, W, label_h), Qt.AlignmentFlag.AlignVCenter, "Normal" if f is NEUTRAL else f.name)
+        p.drawText(QRectF(x, y, W, label_h), Qt.AlignmentFlag.AlignVCenter, panels[i][0])
         p.drawImage(x, y + label_h, filtered(src, f))
         p.setPen(QColor("#CCCCCC")); p.drawRect(x, y + label_h, W - 1, H - 1)
     p.end()

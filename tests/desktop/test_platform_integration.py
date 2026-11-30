@@ -23,7 +23,7 @@ def test_x11_gamma_apply_and_restore(tmp_path):
     if not crtcs:
         pytest.skip("this X server has no gamma-capable outputs")
     before = b._read(crtcs[0])
-    b.apply(FILTERS["sepia"])
+    b.apply(FILTERS["paper"])
     after = b._read(crtcs[0])
     assert after[2][-1] < after[0][-1], "blue top end must be lower than red after a warm filter"
     assert (tmp_path / "fx.json").exists(), "persistent gamma must be recorded for crash recovery"
@@ -50,6 +50,8 @@ def test_macos_apply_and_reset(tmp_path):
     from papertint.state import PersistentEffects
 
     b = MacBackend(PersistentEffects(tmp_path / "fx.json"))
+    was_gray = b.grayscale_on()  # e.g. PaperTint itself is running in E-ink
     b.apply(FILTERS["paper"])
     b.reset()
-    assert not b.grayscale_on()
+    # Never touches grayscale it didn't turn on itself.
+    assert b.grayscale_on() == was_gray

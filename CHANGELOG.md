@@ -5,6 +5,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- **E-ink on Apple Silicon Macs:** the screen now actually turns grey. PaperTint uses macOS's own Accessibility grayscale filter; the old method reported success but left colours on. It no longer needs a consent prompt, and it never turns off grayscale you enabled yourself.
+
+### Added
+- **E-ink warm light:** E-ink gets an adjustable front-light warmth (Off, Low, Medium, High) and an **Automatic** setting, on by default: cool by day, warming gradually over the two hours before Night, amber at night.
+- **Ink weight** in every mode: slightly darker mid-tones, so thin screen text looks printed.
+- **E-ink paper grain (Mac):** E-ink now includes a very faint, matte paper grain with fibres and soft page lighting over the whole screen, so it looks like an e-reader page rather than a grey screen. It is part of E-ink, not a separate setting. Click-through, on every Space and full-screen app, hidden from screenshots. Paper and Night stay smooth.
+
+### Changed
+- **Three simple modes instead of five:** Paper, E-ink and Night. Sepia becomes Paper, and Evening and Candlelight become Night; saved settings carry over. Automatic is now Paper by day and Night from 21:00.
+- **Modes redesigned from real reading devices:**
+  - **E-ink** matches an E Ink Carta panel: light-grey paper, near-black ink, about 14:1 contrast, no colour, smooth tones.
+  - **Paper and Night** use soft ink instead of pure black.
+- **Eye comfort:** every mode now meets WCAG AAA contrast (7:1). Night's paper is slightly brighter to get there. The paper grain is softer, with less fine speckle near text.
+- Filters can now set `blackPoint`, `inkWeight`, `warmLight` and `texture` in `shared/screen-filters.json`.
+- First launch starts at 75% strength instead of 50%, so the filters are clearly visible.
+
 ## [0.1.0] - 2026-11-30
 
 First prototype.

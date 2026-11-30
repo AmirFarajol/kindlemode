@@ -19,7 +19,7 @@ PaperTint changes how every screen on the computer looks. That's a privileged-so
 | Platform | Effect after a crash | Handling |
 |---|---|---|
 | macOS tint | Restored by macOS | — |
-| macOS grayscale (private API, opt-in) | **Stays on** | Recorded on disk *before* it's enabled; cleared on quit, Ctrl-C/SIGTERM/SIGHUP, next launch, and `--reset`. Tested with a simulated hard crash on real hardware. Asks for consent before first use. |
+| macOS grayscale (Accessibility colour filter, via a private framework) | **Stays on** | Recorded on disk *before* it's enabled; cleared on quit, Ctrl-C/SIGTERM/SIGHUP, next launch, and `--reset`. Tested with a simulated hard crash on real hardware. Never turns off grayscale the user enabled themselves. |
 | Windows | Removed by Windows | — |
 | Linux X11 gamma | **Stays changed** | Original gamma saved and restored on quit; recorded on disk; reset on next launch or `--reset`. |
 | Wayland | Refused | XWayland would accept the calls but they don't affect the screen, so PaperTint says so and exits rather than pretending. |

@@ -11,12 +11,13 @@ def tray(qapp, fake_backend, monkeypatch):
     t.break_timer.stop()
     t.keepalive.stop()
     t.schedule_timer.stop()
+    t.warmth_timer.stop()
 
 
 def test_first_run_turns_on_default_gently(tray, fake_backend, qtbot):
     tray.start()
     assert tray.controller.active_id == tray.default_id
-    assert tray.controller.strength == 0.5  # start softly
+    assert tray.controller.strength == 0.75  # strong enough to see the difference
     assert tray.filter_actions[tray.default_id].isChecked()
 
 
@@ -75,36 +76,34 @@ def freeze_time(monkeypatch, hour, minute=0):
     monkeypatch.setattr(schedule_mod, "datetime", Fixed)
 
 
-def test_automatic_picks_filter_for_time_of_day(tray, monkeypatch):
-    freeze_time(monkeypatch, 20)
+def test_automatic_picks_mode_for_time_of_day(tray, monkeypatch):
+    freeze_time(monkeypatch, 12)
     tray.set_auto(True)
-    assert tray.controller.active_id == "evening"
+    assert tray.controller.active_id == "paper"
     assert tray.schedule_timer.isActive()
     assert "(automatic)" in tray.status_action.text()
-    freeze_time(monkeypatch, 23)
+    freeze_time(monkeypatch, 22)
     tray._apply_schedule()
-    assert tray.controller.active_id == "candle"
+    assert tray.controller.active_id == "night"
 
 
 def test_choosing_by_hand_turns_automatic_off(tray, monkeypatch):
     freeze_time(monkeypatch, 12)
     tray.set_auto(True)
-    tray.choose("sepia")
+    tray.choose("eink")
     assert not tray.auto and not tray.schedule_timer.isActive()
-    assert tray.controller.active_id == "sepia"
+    assert tray.controller.active_id == "eink"
     assert not tray.auto_action.isChecked()
 
 
 def test_schedule_time_changes_apply_and_persist(tray, monkeypatch):
-    freeze_time(monkeypatch, 18, 30)
+    freeze_time(monkeypatch, 19, 30)
     tray.set_auto(True)
     assert tray.controller.active_id == "paper"
-    tray.set_schedule_time("evening", 18 * 60)
-    assert tray.controller.active_id == "evening"
-    assert int(tray.settings.value("schedule/evening")) == 18 * 60
-    tray.set_schedule_time("night", None)
-    assert tray.settings.value("schedule/night") == "none"
-    assert tray.time_actions["night"][None].isChecked()
+    tray.set_schedule_time("night", 19 * 60)
+    assert tray.controller.active_id == "night"
+    assert int(tray.settings.value("schedule/night")) == 19 * 60
+    assert tray.time_actions["night"][19 * 60].isChecked()
 
 
 def test_schedule_survives_restart(qapp, fake_backend, monkeypatch, tray):
@@ -114,35 +113,49 @@ def test_schedule_survives_restart(qapp, fake_backend, monkeypatch, tray):
     again = TrayApp(qapp, fake_backend, settings=tray.settings)
     again.start()
     assert again.auto and again.schedule.night == 23 * 60
-    assert again.controller.active_id == "evening"
+    assert again.controller.active_id == "paper"
     again.schedule_timer.stop()
+    again.warmth_timer.stop()
     again.keepalive.stop()
 
 
 def test_corrupt_schedule_settings_fall_back_to_defaults(qapp, fake_backend, tray):
-    tray.settings.setValue("schedule/evening", "banana")
-    tray.settings.setValue("schedule/night", "60")  # earlier than evening: invalid
+    tray.settings.setValue("schedule/morning", "banana")
+    tray.settings.setValue("schedule/night", "60")  # earlier than morning: invalid
     again = TrayApp(qapp, fake_backend, settings=tray.settings)
     assert again.schedule == schedule_mod.Schedule()
     again.keepalive.stop()
 
 
+@pytest.mark.parametrize("old,new", [("sepia", "paper"), ("evening", "night"), ("candle", "night")])
+def test_modes_from_older_versions_carry_over(tray, old, new):
+    tray.settings.setValue("filter", old)
+    tray.start()
+    assert tray.controller.active_id == new
+
+
+def test_only_three_simple_modes():
+    from papertint.filters import load_filters
+
+    assert [f.id for f in load_filters()[0]] == ["paper", "eink", "night"]
+
+
 # --- tray click toggle ----------------------------------------------------------
 def test_toggle_off_and_back_on(tray):
-    tray.choose("sepia")
+    tray.choose("eink")
     tray.toggle()
     assert tray.controller.active_id is None
     tray.toggle()
-    assert tray.controller.active_id == "sepia"
+    assert tray.controller.active_id == "eink"
 
 
 def test_toggle_resumes_automatic(tray, monkeypatch):
-    freeze_time(monkeypatch, 20)
+    freeze_time(monkeypatch, 22)
     tray.set_auto(True)
     tray.toggle()
     assert tray.controller.active_id is None and not tray.auto
     tray.toggle()
-    assert tray.auto and tray.controller.active_id == "evening"
+    assert tray.auto and tray.controller.active_id == "night"
 
 
 # --- open at login --------------------------------------------------------------
@@ -166,3 +179,35 @@ def test_open_at_login_failure_is_reported(tray, monkeypatch):
     monkeypatch.setattr(tray.autostart, "enable", boom)
     tray.set_open_at_login(True)
     assert shown and not tray.login_action.isChecked()
+
+
+def test_eink_warm_light_follows_the_menu(tray, fake_backend, qtbot):
+    tray.start()
+    tray.controller.set_strength(1.0, animate=False)
+    tray.choose("eink")
+    tray.set_warmth(1.0)
+    qtbot.waitUntil(lambda: fake_backend.applied[-1].white[2] < 0.7, timeout=3000)
+    assert tray.warmth_actions[1.0].isChecked() and not tray.warmth_timer.isActive()
+    assert "warm light 100%" in tray.status_action.text()
+    tray.set_warmth(0.0)
+    qtbot.waitUntil(lambda: fake_backend.applied[-1].white[2] > 0.8, timeout=3000)
+
+
+def test_eink_warmth_is_automatic_by_default(tray, monkeypatch):
+    monkeypatch.setattr(type(tray.schedule), "warmth_now", lambda self, now=None: 0.5)
+    tray.start()
+    assert tray.warmth_auto_action.isChecked() and tray.warmth_timer.isActive()
+
+
+def test_old_warm_eink_setting_is_migrated(tray):
+    tray.settings.setValue("filter", "eink-warm")
+    tray.start()
+    assert tray.controller.active_id == "eink"
+    assert tray.controller.warmth == 1.0
+
+
+def test_warm_light_menu_is_only_active_in_e_ink(tray):
+    tray.choose("paper")
+    assert not tray.warmth_menu.isEnabled()
+    tray.choose("eink")
+    assert tray.warmth_menu.isEnabled()

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from papertint.backends.base import ScreenBackend
@@ -13,12 +15,16 @@ FADE_INTERVAL_MS = 30  # ~0.36 s: gentle, never a sudden flash
 
 def _blend(a: Filter, b: Filter, t: float) -> Filter:
     white = tuple(x + (y - x) * t for x, y in zip(a.white, b.white))
-    return Filter(b.id, b.name, b.description, white, b.grayscale)  # type: ignore[arg-type]
+    black = tuple(x + (y - x) * t for x, y in zip(a.black, b.black))
+    texture = a.texture + (b.texture - a.texture) * t
+    weight = a.weight + (b.weight - a.weight) * t
+    return replace(b, white=white, black=black, texture=texture, weight=weight)
 
 
 class ScreenController(QObject):
     changed = Signal()
     failed = Signal(str)
+    shown = Signal(object)  # the Filter now on screen, every fade step included
 
     def __init__(self, backend: ScreenBackend, filters: list[Filter], parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -26,6 +32,7 @@ class ScreenController(QObject):
         self.filters = {f.id: f for f in filters}
         self.active_id: str | None = None
         self.strength = 0.75
+        self.warmth = 0.0  # front-light warmth, for filters that have one (E-ink)
         self._shown = NEUTRAL
         self._target = NEUTRAL
         self._step = 0
@@ -45,10 +52,18 @@ class ScreenController(QObject):
         if self.active_id is not None:  # while off, just remember it
             self._go(animate)
 
+    def set_warmth(self, warmth: float, animate: bool = True) -> None:
+        warmth = min(1.0, max(0.0, warmth))
+        if abs(warmth - self.warmth) < 1e-3:
+            return
+        self.warmth = warmth
+        if self.active_id is not None and self.filters[self.active_id].has_warmth:
+            self._go(animate)
+
     def target(self) -> Filter:
         if self.active_id is None:
             return NEUTRAL
-        return self.filters[self.active_id].at_strength(self.strength)
+        return self.filters[self.active_id].with_warmth(self.warmth).at_strength(self.strength)
 
     def reapply(self) -> None:
         """Re-send the current filter (after a display is plugged in, wake from sleep, etc.)."""
@@ -60,6 +75,7 @@ class ScreenController(QObject):
         self.active_id = None
         self._shown = NEUTRAL
         self.backend.reset()
+        self.shown.emit(NEUTRAL)
         self.changed.emit()
 
     # --- internals --------------------------------------------------------
@@ -83,13 +99,14 @@ class ScreenController(QObject):
             return
         # Grayscale switches once, at the end, rather than flickering mid-fade.
         mid = _blend(self._start, self._target, self._step / FADE_STEPS)
-        mid = Filter(mid.id, mid.name, mid.description, mid.white, self._start.grayscale)
+        mid = replace(mid, grayscale=self._start.grayscale)
         self._send(mid)
 
     def _finish(self) -> None:
         if self.active_id is None:
             self._shown = NEUTRAL
             self.backend.reset()
+            self.shown.emit(NEUTRAL)
         else:
             self._send(self._target)
         self.changed.emit()
@@ -98,6 +115,7 @@ class ScreenController(QObject):
         try:
             self.backend.apply(f)
             self._shown = f
+            self.shown.emit(f)
         except (OSError, RuntimeError) as exc:
             self._timer.stop()
             self.failed.emit(str(exc))

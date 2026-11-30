@@ -6,37 +6,34 @@
     {
       "id": "paper",
       "name": "Paper",
-      "description": "Soft, warm white for daytime. Takes the glare off bright pages.",
-      "whitePoint": "#FFF3DE",
-      "grayscale": false
-    },
-    {
-      "id": "sepia",
-      "name": "Sepia",
-      "description": "Warmer, like an old book. Good for long reading sessions.",
-      "whitePoint": "#F6DDB4",
-      "grayscale": false
+      "description": "Warm book paper with soft black ink, keeping colour. For daytime and everyday work.",
+      "whitePoint": "#FFF4E2",
+      "blackPoint": "#1C1A17",
+      "grayscale": false,
+      "inkWeight": 1.12
     },
     {
       "id": "eink",
       "name": "E-ink",
-      "description": "Grey tones on warm paper, like an e-reader. Removes distracting colour.",
-      "whitePoint": "#F4EFE4",
-      "grayscale": true
+      "description": "A complete e-reader page for reading: matte grey paper with a real paper grain, no colour, solid ink, and a front light that turns warm in the evening.",
+      "whitePoint": "#E6E3DA",
+      "blackPoint": "#191817",
+      "grayscale": true,
+      "texture": 1.0,
+      "inkWeight": 1.3,
+      "warmLight": {
+        "whitePoint": "#EACDA2",
+        "blackPoint": "#1C1610"
+      }
     },
     {
-      "id": "evening",
-      "name": "Evening",
-      "description": "Much less blue light and a little dimmer, for after sunset.",
-      "whitePoint": "#E8B886",
-      "grayscale": false
-    },
-    {
-      "id": "candle",
-      "name": "Candlelight",
-      "description": "Very warm and dim, for reading in a dark room before sleep.",
-      "whitePoint": "#B97A45",
-      "grayscale": false
+      "id": "night",
+      "name": "Night",
+      "description": "Very warm and dim, for a dark room before sleep. Removes most blue light.",
+      "whitePoint": "#CD925C",
+      "blackPoint": "#170E07",
+      "grayscale": false,
+      "inkWeight": 1.05
     }
   ]
 }

@@ -11,19 +11,20 @@
 3. Drag **PaperTint** onto **Applications**, then eject the disk image (⏏ in Finder's sidebar).
 4. Open **PaperTint** from Applications or Launchpad.
 
-PaperTint lives in the **menu bar** (a small open-book icon at the top right). It has no Dock icon. The first time, it turns on the **Paper** filter at 50% so you can see the difference. Click the icon to choose a filter, change the strength or turn it off.
+PaperTint lives in the **menu bar** (a small open-book icon at the top right). It has no Dock icon. The first time, it turns on the **Paper** filter at 75% so you can see the difference. Click the icon to choose a filter, change the strength or turn it off.
 
 PaperTint asks for **no permissions**: no Screen Recording, Accessibility or network access.
 
 ## E-ink (grayscale) on Mac
 
-E-ink mode uses an undocumented macOS feature, so PaperTint asks before turning it on the first time. Unlike the colour tints, grayscale can stay on if PaperTint is force-quit. Opening PaperTint again turns it off. You can also run:
+E-ink mode turns on macOS's own grayscale colour filter (*System Settings → Accessibility → Display → Color Filters*) and adds matte paper and soft charcoal ink on top. Choose **Strength → Full (100%)** for the most e-reader-like page.
+
+PaperTint turns grayscale off again when you choose another mode or quit. If you had grayscale on yourself before, PaperTint leaves it on. Unlike the colour tints, grayscale can stay on if PaperTint is force-quit. Opening PaperTint again turns it off, or you can switch off Color Filters in System Settings, or run:
 
 ```bash
 /Applications/PaperTint.app/Contents/MacOS/PaperTint --reset
 ```
 
-Turn off macOS's own *System Settings → Accessibility → Display → Colour Filters* while using PaperTint, so the two don't stack.
 
 ## Open at login (optional)
 

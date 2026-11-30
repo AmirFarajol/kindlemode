@@ -23,11 +23,11 @@ def test_fade_is_gradual_and_ends_on_target(fake_backend, qtbot):
     c = make(fake_backend)
     c.set_strength(1.0, animate=False)
     with qtbot.waitSignal(c.changed, timeout=3000):
-        c.set_filter("candle")
+        c.set_filter("night")
     blues = [f.white[2] for f in fake_backend.applied]
     assert len(blues) == FADE_STEPS  # several small steps, not one jump
     assert all(a >= b for a, b in zip(blues, blues[1:]))
-    assert fake_backend.applied[-1].white == pytest.approx(c.filters["candle"].white)
+    assert fake_backend.applied[-1].white == pytest.approx(c.filters["night"].white)
 
 
 def test_grayscale_switches_only_at_end_of_fade(fake_backend, qtbot):
@@ -62,7 +62,7 @@ def test_unknown_filter_rejected(fake_backend, qtbot):
 
 def test_reapply_resends_current(fake_backend, qtbot):
     c = make(fake_backend)
-    c.set_filter("sepia", animate=False)
+    c.set_filter("paper", animate=False)
     n = len(fake_backend.applied)
     c.reapply()
     assert len(fake_backend.applied) == n + 1

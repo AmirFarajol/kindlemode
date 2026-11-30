@@ -1,4 +1,8 @@
-"""Automatic filter by time of day: Paper in the day, Evening after sunset, Candlelight at night."""
+"""Automatic mode by time of day: Paper in the day, Night from the evening.
+
+Also times E-ink's warm front light, like an e-reader's scheduled warmth: cool by day,
+warming gradually over the two hours before Night starts, fully warm through the night.
+"""
 
 from __future__ import annotations
 
@@ -6,8 +10,8 @@ from dataclasses import dataclass, replace
 from datetime import datetime
 
 MORNING_CHOICES = [5 * 60, 6 * 60, 7 * 60, 8 * 60, 9 * 60]
-EVENING_CHOICES = [16 * 60, 17 * 60, 18 * 60, 19 * 60, 20 * 60]
-NIGHT_CHOICES = [21 * 60, 22 * 60, 23 * 60, None]  # None = no night period
+NIGHT_CHOICES = [18 * 60, 19 * 60, 20 * 60, 21 * 60, 22 * 60, 23 * 60]
+WARMTH_RAMP = 120  # minutes the E-ink warm light takes to reach full, like a slow sunset
 
 
 def hhmm(minutes: int) -> str:
@@ -25,35 +29,38 @@ def parse_hhmm(text: str) -> int:
 @dataclass(frozen=True)
 class Schedule:
     morning: int = 7 * 60
-    evening: int = 19 * 60
-    night: int | None = 22 * 60
+    night: int = 21 * 60
     day_filter: str = "paper"
-    evening_filter: str = "evening"
-    night_filter: str = "candle"
+    night_filter: str = "night"
 
     def __post_init__(self) -> None:
-        if not self.morning < self.evening:
-            raise ValueError("morning must start before evening")
-        if self.night is not None and not self.evening < self.night:
-            raise ValueError("night must start after evening")
+        if not self.morning < self.night:
+            raise ValueError("morning must start before night")
 
-    def periods(self) -> list[tuple[int, str]]:
-        p = [(self.morning, self.day_filter), (self.evening, self.evening_filter)]
-        if self.night is not None:
-            p.append((self.night, self.night_filter))
-        return p
+    def is_day(self, minute_of_day: int) -> bool:
+        return self.morning <= minute_of_day < self.night
 
     def filter_at(self, minute_of_day: int) -> str:
-        periods = self.periods()
-        current = periods[-1][1]  # before the morning start, it's still last night's period
-        for start, filter_id in periods:
-            if minute_of_day >= start:
-                current = filter_id
-        return current
+        return self.day_filter if self.is_day(minute_of_day) else self.night_filter
 
     def filter_now(self, now: datetime | None = None) -> str:
         now = now or datetime.now()
         return self.filter_at(now.hour * 60 + now.minute)
+
+    def warmth_at(self, minute_of_day: int) -> float:
+        """E-ink warm light: 0 by day, rising gradually to 1 by the Night time, 1 until morning.
+        It changes by less than 1% a minute, so the eyes never see a shift."""
+        m = minute_of_day
+        if not self.is_day(m):
+            return 1.0
+        start = max(self.morning, self.night - WARMTH_RAMP)
+        if m < start:
+            return 0.0
+        return (m - start) / (self.night - start)
+
+    def warmth_now(self, now: datetime | None = None) -> float:
+        now = now or datetime.now()
+        return self.warmth_at(now.hour * 60 + now.minute)
 
     def with_times(self, **times) -> "Schedule":
         """Change times; if the result would be invalid, return self unchanged."""
@@ -63,7 +70,4 @@ class Schedule:
             return self
 
     def describe(self) -> str:
-        parts = [f"{hhmm(self.morning)} Paper", f"{hhmm(self.evening)} Evening"]
-        if self.night is not None:
-            parts.append(f"{hhmm(self.night)} Candlelight")
-        return " · ".join(parts)
+        return f"{hhmm(self.morning)} Paper · {hhmm(self.night)} Night"
