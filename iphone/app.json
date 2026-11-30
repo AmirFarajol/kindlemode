@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "KindleMode",
+    "slug": "kindlemode",
+    "version": "0.1.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F7F4EC"
+    },
+    "ios": {
+      "bundleIdentifier": "io.github.amirfarajol.kindlemode",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "config": { "usesNonExemptEncryption": false },
+      "infoPlist": {}
+    },
+    "web": { "favicon": "./assets/favicon.png" }
+  }
+}
