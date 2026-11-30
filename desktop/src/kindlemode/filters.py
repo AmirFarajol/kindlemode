@@ -1,0 +1,99 @@
+"""Whole-screen colour filters: presets and the colour maths shared by every backend.
+
+A filter maps pure white to a warmer, softer "white point" and keeps black black, so text
+contrast stays high while blue light and glare drop. Optionally the screen is made grey first.
+Everything here is pure Python so it can be tested on any OS.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+FILTERS_FILENAME = "screen-filters.json"
+# Rec. 709 luma weights: how bright each channel looks to the eye.
+LUMA = (0.2126, 0.7152, 0.0722)
+
+
+@dataclass(frozen=True)
+class Filter:
+    id: str
+    name: str
+    description: str
+    white: tuple[float, float, float]  # 0..1 per channel
+    grayscale: bool
+
+    def at_strength(self, strength: float) -> "Filter":
+        """Blend from no effect (0) to the full filter (1)."""
+        s = min(1.0, max(0.0, strength))
+        white = tuple(1.0 + (w - 1.0) * s for w in self.white)
+        return Filter(self.id, self.name, self.description, white, self.grayscale)  # type: ignore[arg-type]
+
+
+NEUTRAL = Filter("off", "Off", "Normal screen colours.", (1.0, 1.0, 1.0), False)
+
+
+def hex_to_rgb(value: str) -> tuple[float, float, float]:
+    return tuple(int(value[i : i + 2], 16) / 255 for i in (1, 3, 5))  # type: ignore[return-value]
+
+
+def filters_path() -> Path:
+    candidates = []
+    bundle_dir = getattr(sys, "_MEIPASS", None)  # set inside the packaged app
+    if bundle_dir:
+        candidates.append(Path(bundle_dir) / "shared" / FILTERS_FILENAME)
+    candidates.append(Path(__file__).resolve().parents[3] / "shared" / FILTERS_FILENAME)
+    for path in candidates:
+        if path.is_file():
+            return path
+    raise FileNotFoundError(f"{FILTERS_FILENAME} not found in: " + ", ".join(map(str, candidates)))
+
+
+def load_filters(path: Path | None = None) -> tuple[list[Filter], str]:
+    data = json.loads((path or filters_path()).read_text(encoding="utf-8"))
+    filters = [
+        Filter(f["id"], f["name"], f["description"], hex_to_rgb(f["whitePoint"]), bool(f["grayscale"]))
+        for f in data["filters"]
+    ]
+    if data["default"] not in {f.id for f in filters}:
+        raise ValueError(f"default filter {data['default']!r} is not defined")
+    return filters, data["default"]
+
+
+def gamma_ramps(f: Filter, size: int = 256) -> tuple[list[float], list[float], list[float]]:
+    """Per-channel lookup tables (0..1) for gamma-table APIs (macOS, X11)."""
+    if size < 2:
+        raise ValueError("ramp size must be at least 2")
+    steps = [i / (size - 1) for i in range(size)]
+    return tuple([x * w for x in steps] for w in f.white)  # type: ignore[return-value]
+
+
+def color_matrix(f: Filter) -> list[list[float]]:
+    """5×5 row-vector colour matrix ([r g b a 1] · M) for the Windows Magnification API."""
+    m = [[0.0] * 5 for _ in range(5)]
+    for out in range(3):
+        for inp in range(3):
+            if f.grayscale:
+                m[inp][out] = LUMA[inp] * f.white[out]
+            else:
+                m[inp][out] = f.white[out] if inp == out else 0.0
+    m[3][3] = 1.0
+    m[4][4] = 1.0
+    return m
+
+
+def relative_luminance(rgb: tuple[float, float, float]) -> float:
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgb]
+    return sum(w * c for w, c in zip(LUMA, lin))
+
+
+def contrast_on_black(f: Filter) -> float:
+    """WCAG contrast between the filtered white and black — how readable text stays."""
+    return (relative_luminance(f.white) + 0.05) / 0.05
+
+
+def blue_reduction(f: Filter) -> float:
+    """Fraction of blue light removed from white (0 = none, 1 = all)."""
+    return 1.0 - f.white[2]

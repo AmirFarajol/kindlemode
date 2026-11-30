@@ -1,0 +1,71 @@
+"""The filters must actually be easier on the eyes, and the maths must be right."""
+
+import pytest
+
+from kindlemode.filters import (
+    NEUTRAL,
+    blue_reduction,
+    color_matrix,
+    contrast_on_black,
+    gamma_ramps,
+    load_filters,
+)
+
+FILTERS, DEFAULT = load_filters()
+
+
+@pytest.mark.parametrize("f", FILTERS, ids=lambda f: f.id)
+def test_every_filter_is_warm_not_cold(f):
+    r, g, b = f.white
+    assert r >= g >= b, "blue must be cut at least as much as green, green at least as much as red"
+    assert blue_reduction(f) > 0
+
+
+@pytest.mark.parametrize("f", FILTERS, ids=lambda f: f.id)
+def test_every_filter_keeps_text_readable(f):
+    # WCAG AA for body text is 4.5:1. Even the dimmest preset must stay above it.
+    assert contrast_on_black(f) >= 4.5
+
+
+def test_presets_get_progressively_warmer_towards_night():
+    by_id = {f.id: f for f in FILTERS}
+    assert blue_reduction(by_id["paper"]) < blue_reduction(by_id["evening"]) < blue_reduction(by_id["candle"])
+
+
+def test_strength_blends_between_off_and_full():
+    f = FILTERS[0]
+    assert f.at_strength(0).white == pytest.approx((1, 1, 1))
+    assert f.at_strength(1).white == pytest.approx(f.white)
+    half = f.at_strength(0.5).white
+    assert all(w <= h <= 1 for w, h in zip(f.white, half))
+    assert f.at_strength(5).white == pytest.approx(f.white)  # clamped
+
+
+def test_gamma_ramps_keep_black_black_and_map_white():
+    f = FILTERS[0]
+    r, g, b = gamma_ramps(f, 256)
+    assert len(r) == 256
+    assert (r[0], g[0], b[0]) == (0, 0, 0)
+    assert (r[-1], g[-1], b[-1]) == pytest.approx(f.white)
+    assert all(x <= y for x, y in zip(b, b[1:])), "ramps must be monotonic (no banding inversions)"
+
+
+def test_neutral_ramps_are_identity():
+    r, _, _ = gamma_ramps(NEUTRAL, 3)
+    assert r == [0, 0.5, 1]
+
+
+def test_color_matrix_tint_and_grayscale():
+    tint = next(f for f in FILTERS if not f.grayscale)
+    m = color_matrix(tint)
+    assert [m[i][i] for i in range(3)] == pytest.approx(list(tint.white))
+    assert m[0][1] == 0 and m[3][3] == 1 and m[4][4] == 1
+
+    gray = next(f for f in FILTERS if f.grayscale)
+    m = color_matrix(gray)
+    # Pure white in → filtered white out.
+    out = [sum(m[i][j] for i in range(3)) for j in range(3)]
+    assert out == pytest.approx(list(gray.white))
+    # Pure red and pure green come out as the same hue (grey), just different brightness.
+    red, green = m[0][:3], m[1][:3]
+    assert red[0] / red[2] == pytest.approx(green[0] / green[2])

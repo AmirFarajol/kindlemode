@@ -1,0 +1,286 @@
+"""KindleMode menu-bar / system-tray app."""
+
+from __future__ import annotations
+
+import argparse
+import signal
+import sys
+
+from PySide6.QtCore import QLockFile, QPointF, QSettings, Qt, QTimer
+from PySide6.QtGui import QAction, QActionGroup, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap
+from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
+
+from kindlemode import __version__
+from kindlemode.backends import get_backend
+from kindlemode.backends.base import ScreenBackend
+from kindlemode.controller import ScreenController
+from kindlemode.filters import blue_reduction, load_filters
+from kindlemode.state import state_dir
+
+STRENGTHS = [(0.25, "Light (25%)"), (0.5, "Medium (50%)"), (0.75, "Strong (75%)"), (1.0, "Full (100%)")]
+BREAK_MINUTES = 20
+BREAK_MESSAGE = "Look at something about 6 metres (20 feet) away for 20 seconds, and blink a few times."
+
+
+def tray_icon() -> QIcon:
+    """Monochrome open-book glyph. On macOS it's a template image, so it follows light/dark menu bars."""
+    pm = QPixmap(44, 44)
+    pm.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pm)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.setPen(QPen(Qt.GlobalColor.black, 3.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    for side in (-1, 1):
+        path = QPainterPath(QPointF(22, 13))
+        path.cubicTo(22 + side * 5, 10, 22 + side * 12, 10, 22 + side * 17, 11)
+        path.lineTo(22 + side * 17, 33)
+        path.cubicTo(22 + side * 12, 32, 22 + side * 5, 32, 22, 35)
+        p.drawPath(path)
+    p.drawLine(QPointF(22, 13), QPointF(22, 35))
+    p.end()
+    icon = QIcon(pm)
+    icon.setIsMask(True)
+    return icon
+
+
+class TrayApp:
+    def __init__(self, app: QApplication, backend: ScreenBackend, settings: QSettings | None = None) -> None:
+        self.app = app
+        self.backend = backend
+        # A plain .ini next to the crash-state file: same place on every OS, easy to remove.
+        self.settings = settings or QSettings(str(state_dir() / "settings.ini"), QSettings.Format.IniFormat)
+        filters, default_id = load_filters()
+        self.filters = filters
+        self.default_id = default_id
+        self.controller = ScreenController(backend, filters)
+        self.controller.failed.connect(self._on_failed)
+
+        self.tray = QSystemTrayIcon(tray_icon())
+        self.tray.setToolTip("KindleMode")
+        self.menu = QMenu()
+        self._build_menu()
+        self.tray.setContextMenu(self.menu)
+
+        self.break_timer = QTimer(interval=BREAK_MINUTES * 60 * 1000)
+        self.break_timer.timeout.connect(self._eye_break)
+        # Displays reset their colours on plug-in, wake, resolution change: re-send ours.
+        self.keepalive = QTimer(interval=30_000)
+        self.keepalive.timeout.connect(self.controller.reapply)
+        self.keepalive.start()
+        for sig in (QGuiApplication.instance().screenAdded, QGuiApplication.instance().screenRemoved):
+            sig.connect(lambda *_: QTimer.singleShot(1000, self.controller.reapply))
+
+    # --- menu -------------------------------------------------------------
+    def _build_menu(self) -> None:
+        m = self.menu
+        status = m.addAction("KindleMode")
+        status.setEnabled(False)
+        self.status_action = status
+        m.addSeparator()
+
+        self.filter_group = QActionGroup(m)
+        self.off_action = self._radio(m, self.filter_group, "Off", lambda: self.choose(None))
+        self.filter_actions = {}
+        for f in self.filters:
+            label = f.name
+            if f.grayscale and not self.backend.supports_grayscale:
+                label += " (tint only here)"
+            elif f.grayscale and self.backend.grayscale_experimental:
+                label += " (experimental)"
+            a = self._radio(m, self.filter_group, label, lambda _=False, fid=f.id: self.choose(fid))
+            a.setToolTip(f"{f.description} Cuts blue light by {round(blue_reduction(f) * 100)}%.")
+            a.setStatusTip(f.description)
+            self.filter_actions[f.id] = a
+        m.setToolTipsVisible(True)
+
+        strength_menu = m.addMenu("Strength")
+        self.strength_group = QActionGroup(strength_menu)
+        self.strength_actions = {}
+        for value, label in STRENGTHS:
+            self.strength_actions[value] = self._radio(
+                strength_menu, self.strength_group, label, lambda _=False, v=value: self.set_strength(v)
+            )
+
+        m.addSeparator()
+        self.break_action = QAction("20-20-20 eye-break reminders", m, checkable=True)
+        self.break_action.setToolTip(f"Every {BREAK_MINUTES} minutes, a gentle reminder to rest your eyes.")
+        self.break_action.toggled.connect(self.set_breaks)
+        m.addAction(self.break_action)
+        m.addSeparator()
+        m.addAction("About KindleMode", self.about)
+        m.addAction("Quit KindleMode", self.app.quit)
+
+    @staticmethod
+    def _radio(menu: QMenu, group: QActionGroup, text: str, slot) -> QAction:
+        a = QAction(text, menu, checkable=True)
+        a.triggered.connect(slot)
+        group.addAction(a)
+        menu.addAction(a)
+        return a
+
+    # --- actions ----------------------------------------------------------
+    def choose(self, filter_id: str | None) -> None:
+        if filter_id and self._needs_grayscale_consent(filter_id) and not self._ask_grayscale_consent():
+            self._sync_checks()
+            return
+        self.controller.set_filter(filter_id)
+        self.settings.setValue("filter", filter_id or "off")
+        self._sync_checks()
+
+    def set_strength(self, value: float) -> None:
+        self.controller.set_strength(value)
+        self.settings.setValue("strength", value)
+        self._sync_checks()
+
+    def set_breaks(self, on: bool) -> None:
+        self.settings.setValue("breaks", on)
+        if on:
+            self.break_timer.start()
+        else:
+            self.break_timer.stop()
+
+    def _eye_break(self) -> None:
+        self.tray.showMessage("Time for an eye break", BREAK_MESSAGE, QSystemTrayIcon.MessageIcon.Information, 15_000)
+
+    def _needs_grayscale_consent(self, filter_id: str) -> bool:
+        f = self.controller.filters[filter_id]
+        return (
+            f.grayscale
+            and self.backend.grayscale_experimental
+            and not self.settings.value("grayscaleConsent", False, type=bool)
+        )
+
+    def _ask_grayscale_consent(self) -> bool:
+        box = QMessageBox(
+            QMessageBox.Icon.Information,
+            "Experimental grayscale",
+            "E-ink mode makes your whole screen grey using a macOS feature that Apple doesn't document.\n\n"
+            "KindleMode turns it off when you quit or choose another mode. If KindleMode is force-quit, "
+            "the screen can stay grey until you open KindleMode again — it fixes it on launch.",
+        )
+        box.addButton("Turn on E-ink", QMessageBox.ButtonRole.AcceptRole)
+        cancel = box.addButton("Cancel", QMessageBox.ButtonRole.RejectRole)
+        box.exec()
+        ok = box.clickedButton() is not cancel
+        if ok:
+            self.settings.setValue("grayscaleConsent", True)
+        return ok
+
+    def _sync_checks(self) -> None:
+        fid = self.controller.active_id
+        (self.filter_actions.get(fid) if fid else self.off_action).setChecked(True)
+        nearest = min(self.strength_actions, key=lambda v: abs(v - self.controller.strength))
+        self.strength_actions[nearest].setChecked(True)
+        name = self.controller.filters[fid].name if fid else "Off"
+        self.status_action.setText(f"KindleMode — {name}")
+        self.tray.setToolTip(f"KindleMode — {name}")
+
+    def _on_failed(self, message: str) -> None:
+        self.controller.turn_off_now()
+        self.settings.setValue("filter", "off")
+        self._sync_checks()
+        QMessageBox.warning(None, "KindleMode", f"Couldn't change the screen colours.\n\n{message}")
+
+    def about(self) -> None:
+        QMessageBox.about(
+            None,
+            "About KindleMode",
+            f"KindleMode {__version__}\n\nA calmer, paper-like screen.\n"
+            f"Colour backend: {self.backend.name}\n\nOpen source under the MIT licence.",
+        )
+
+    # --- lifecycle --------------------------------------------------------
+    def start(self) -> None:
+        first_run = self.settings.value("filter") is None
+        strength = float(self.settings.value("strength", 0.5 if first_run else 0.75))
+        self.controller.set_strength(strength, animate=False)
+        saved = self.settings.value("filter", self.default_id)
+        if saved not in self.controller.filters:
+            saved = None
+        if saved and self._needs_grayscale_consent(saved):
+            saved = self.default_id  # never turn on an experimental mode without asking
+        self.controller.set_filter(saved, animate=True)
+        self.settings.setValue("filter", saved or "off")
+        self.break_action.setChecked(self.settings.value("breaks", False, type=bool))
+        self._sync_checks()
+        self.tray.show()
+        if first_run:
+            where = "menu bar" if sys.platform == "darwin" else "system tray"
+            self.tray.showMessage(
+                "KindleMode is on",
+                f"Your screen now uses the {self.controller.filters[self.default_id].name} filter. "
+                f"Click the book icon in the {where} to change it or turn it off.",
+                QSystemTrayIcon.MessageIcon.Information,
+                10_000,
+            )
+
+    def shutdown(self) -> None:
+        self.controller.turn_off_now()
+
+
+def run_cli(args: argparse.Namespace) -> int | None:
+    if args.list:
+        filters, default = load_filters()
+        for f in filters:
+            mark = "*" if f.id == default else " "
+            print(f"{mark} {f.id:<8} {f.name:<12} blue −{round(blue_reduction(f) * 100):>2}%  {f.description}")
+        return 0
+    if args.reset:
+        backend = get_backend()
+        backend.reset()
+        print("Screen colours reset." if backend.available else f"Nothing to reset: {getattr(backend, 'reason', '')}")
+        return 0
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv if argv is None else argv
+    parser = argparse.ArgumentParser(prog="kindlemode", description="A calmer, paper-like screen.")
+    parser.add_argument("--reset", action="store_true", help="return the screen to normal colours and exit")
+    parser.add_argument("--list", action="store_true", help="list the filters and exit")
+    parser.add_argument("--version", action="version", version=f"KindleMode {__version__}")
+    args, _ = parser.parse_known_args(argv[1:])  # ignore -psn_… args macOS may add
+    result = run_cli(args)
+    if result is not None:
+        return result
+
+    app = QApplication(argv)
+    app.setApplicationName("KindleMode")
+    app.setApplicationVersion(__version__)
+    app.setQuitOnLastWindowClosed(False)
+
+    state_dir().mkdir(parents=True, exist_ok=True)
+    lock = QLockFile(str(state_dir() / "kindlemode.lock"))
+    if not lock.tryLock(100):
+        QMessageBox.information(None, "KindleMode", "KindleMode is already running. Look for the book icon.")
+        return 0
+
+    backend = get_backend()
+    if not backend.available:
+        QMessageBox.warning(None, "KindleMode", getattr(backend, "reason", "Not supported on this system."))
+        return 1
+    backend.recover()  # undo anything a previous crash left behind
+
+    if not QSystemTrayIcon.isSystemTrayAvailable():
+        QMessageBox.warning(None, "KindleMode", "KindleMode needs a menu bar or system tray, and none was found.")
+        return 1
+
+    tray = TrayApp(app, backend)
+    app.aboutToQuit.connect(tray.shutdown)
+    # Ctrl-C / kill / logout: quit cleanly so the screen is always restored.
+    for sig in (signal.SIGINT, signal.SIGTERM, getattr(signal, "SIGHUP", None)):
+        if sig is not None:
+            signal.signal(sig, lambda *_: app.quit())
+    pulse = QTimer(interval=500)  # lets Python notice signals while Qt's loop runs
+    pulse.timeout.connect(lambda: None)
+    pulse.start()
+
+    tray.start()
+    try:
+        return app.exec()
+    finally:
+        backend.reset()
+        lock.unlock()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
