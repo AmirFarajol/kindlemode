@@ -67,7 +67,7 @@ class TrayApp:
         self.controller.failed.connect(self._on_failed)
         self.texture = PaperTexture()
         self.texture.set_enabled(self.settings.value("texture", True, type=bool))
-        self.controller.shown.connect(lambda f: self.texture.set_amount(f.texture, page_light=f.levels < 2))
+        self.controller.shown.connect(lambda f: self.texture.set_amount(f.texture))
         self.schedule = self._load_schedule()
         self.auto = False
         self._last_filter: str | None = None  # remembered by the tray-click toggle

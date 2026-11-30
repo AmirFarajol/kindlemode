@@ -19,7 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   - **E-ink** matches an E Ink Carta panel: light-grey paper, near-black ink, about 14:1 contrast, no colour, smooth tones.
   - **Paper and Night** use soft ink instead of pure black.
 - **Eye comfort:** every mode now meets WCAG AAA contrast (7:1). Night's paper is slightly brighter to get there. The paper grain is softer, with less fine speckle near text.
-- Filters can now set `blackPoint`, `levels` and `texture` in `shared/screen-filters.json`.
+- Filters can now set `blackPoint`, `inkWeight`, `warmLight` and `texture` in `shared/screen-filters.json`.
 - First launch starts at 75% strength instead of 50%, so the filters are clearly visible.
 
 ## [0.1.0] - 2026-11-30

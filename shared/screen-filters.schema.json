@@ -22,7 +22,6 @@
           "whitePoint": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "What pure white becomes on screen (the paper)." },
           "blackPoint": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$", "description": "What pure black becomes on screen (the ink). Defaults to #000000." },
           "grayscale": { "type": "boolean" },
-          "levels": { "type": "integer", "minimum": 0, "maximum": 256, "description": "Tone levels per channel, like an e-ink panel's 16 greys. 0 or omitted = smooth." },
           "warmLight": {
             "type": "object",
             "additionalProperties": false,

@@ -121,17 +121,17 @@ class GrainWindow(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.tile = tile
         self.opacity = 0.0
-        self.page_light = True
         self.place(screen)
+        # Resolution or arrangement changes: keep covering the whole screen.
+        screen.geometryChanged.connect(lambda *_: self.place(screen))
 
     def place(self, screen: QScreen) -> None:
         self.setScreen(screen)
         self.setGeometry(screen.geometry())
 
-    def set_opacity(self, opacity: float, page_light: bool = True) -> None:
-        if abs(opacity - self.opacity) > 1e-4 or page_light != self.page_light:
+    def set_opacity(self, opacity: float) -> None:
+        if abs(opacity - self.opacity) > 1e-4:
             self.opacity = opacity
-            self.page_light = page_light
             self.update()
 
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
@@ -143,7 +143,7 @@ class GrainWindow(QWidget):
         p.fillRect(QRect(0, 0, self.width(), self.height()), QBrush(self.tile))
         # Page lighting: a lit sheet of paper is a touch brighter in the middle than at the edges.
         shade = self.opacity / MAX_OPACITY * PAGE_SHADE
-        if shade > 0 and self.page_light:
+        if shade > 0:
             w, h = self.width(), self.height()
             g = QRadialGradient(QPointF(w / 2, h / 2), math.hypot(w, h) / 2)
             g.setColorAt(0.0, QColor(0, 0, 0, 0))
@@ -200,7 +200,6 @@ class PaperTexture(QObject):
         super().__init__(parent)
         self.enabled = True
         self.amount = 0.0
-        self.page_light = True
         self._windows: dict[QScreen, GrainWindow] = {}
         self._tile: QPixmap | None = None
         self._cocoa: _Cocoa | None = None
@@ -213,12 +212,10 @@ class PaperTexture(QObject):
         self.enabled = on
         self._sync()
 
-    def set_amount(self, amount: float, page_light: bool = True) -> None:
-        """page_light=False for posterised modes, where a smooth fade would show as a hard ring."""
+    def set_amount(self, amount: float) -> None:
         amount = max(0.0, min(1.0, amount))
-        if abs(amount - self.amount) > 1e-3 or page_light != self.page_light:
+        if abs(amount - self.amount) > 1e-3:
             self.amount = amount
-            self.page_light = page_light
             self._sync()
 
     def visible(self) -> bool:
@@ -249,7 +246,7 @@ class PaperTexture(QObject):
                 w = self._windows[screen] = GrainWindow(screen, self._tile)
             else:
                 w.place(screen)
-            w.set_opacity(self.amount * MAX_OPACITY, self.page_light)
+            w.set_opacity(self.amount * MAX_OPACITY)
             if not w.isVisible():
                 w.show()
                 self._float(w)

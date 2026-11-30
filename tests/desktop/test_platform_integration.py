@@ -50,6 +50,8 @@ def test_macos_apply_and_reset(tmp_path):
     from papertint.state import PersistentEffects
 
     b = MacBackend(PersistentEffects(tmp_path / "fx.json"))
+    was_gray = b.grayscale_on()  # e.g. PaperTint itself is running in E-ink
     b.apply(FILTERS["paper"])
     b.reset()
-    assert not b.grayscale_on()
+    # Never touches grayscale it didn't turn on itself.
+    assert b.grayscale_on() == was_gray

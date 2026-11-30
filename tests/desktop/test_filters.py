@@ -102,7 +102,6 @@ def test_black_point_lifts_the_bottom_of_the_ramp_and_fades_with_strength():
 def test_every_mode_is_smooth_no_banding():
     # Posterised tones band gradients and turn the paper grain into blotches: tiring to look at.
     for f in FILTERS:
-        assert f.levels == 0
         assert len(set(gamma_ramps(f, 256)[0])) == 256
 
 

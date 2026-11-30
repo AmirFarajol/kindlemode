@@ -99,7 +99,7 @@ class ScreenController(QObject):
             return
         # Grayscale switches once, at the end, rather than flickering mid-fade.
         mid = _blend(self._start, self._target, self._step / FADE_STEPS)
-        mid = replace(mid, grayscale=self._start.grayscale, levels=self._start.levels)
+        mid = replace(mid, grayscale=self._start.grayscale)
         self._send(mid)
 
     def _finish(self) -> None:

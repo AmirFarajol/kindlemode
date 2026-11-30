@@ -64,8 +64,8 @@ class FakeGrainWindow:
     def place(self, screen):
         self.screen = screen
 
-    def set_opacity(self, opacity, page_light=True):
-        self.opacity, self.page_light = opacity, page_light
+    def set_opacity(self, opacity):
+        self.opacity = opacity
 
     def isVisible(self):  # noqa: N802 (Qt name)
         return self.shown
